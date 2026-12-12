@@ -9,7 +9,7 @@ A Norway spruce and a forest of 100 of them, written from scratch on WebGPU with
 **Open it:** https://krasnotsvetov.github.io/ai-agents-render-samples/spruce-forest/?scene=forest-lake
 
 - Scenes: the «Scenes» menu at the bottom left (single spruce, forest of 100, lake, bog, ravine).
-- Editor: add `&editor=roads` to the address.
+- Editor: the «Edit ground» button at the bottom right. It edits roads, grass, soil, logs, stones, landforms, trees and water, then rebuilds the scene.
 - Controls: click to capture the mouse, move the mouse to look, W A S D to fly, E/Q to go up and down, Shift to go faster, the wheel to change speed, Esc to release.
 - It needs a browser with WebGPU, such as a recent Chrome or Edge.
 
