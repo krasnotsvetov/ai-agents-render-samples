@@ -1,5 +1,5 @@
 // Derived from Borysenko et al., Norway spruce shoot surfaces, CC BY 4.0.
-// See assets/foliage-sources.md for attribution, units and fitting steps.
+// See CREDITS.md for attribution.
 // A row records axial insertion, radial insertion direction, three displacement
 // vectors (52%, 80%, tip), half widths/depths at the two sections, and broad axis.
 // Final arrays store reduced scan XYZ (.01 mm), signed normals (/127), UV (/255),

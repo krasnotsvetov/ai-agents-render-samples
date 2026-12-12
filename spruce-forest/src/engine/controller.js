@@ -19,23 +19,24 @@ export class CameraController {
     const listen=(target,type,fn,options={})=>target.addEventListener(type,fn,{...options,signal:this.events.signal});
     let drag;
     const locked=()=>document.pointerLockElement===canvas;
-    this.lockFailed=!canvas.requestPointerLock;
+    this.lockFailed=!canvas.requestPointerLock;this.noLockApi=this.lockFailed;this.failAt=0;
     // On-screen hint while the mouse is free.
+    const HINT='Click to fly · mouse looks · WASD move · E/Q up/down · Shift fast · wheel speed · Esc releases';
     const hint=document.createElement('div');
-    hint.textContent='Click to fly · mouse looks · WASD move · E/Q up/down · Shift fast · wheel speed · Esc releases';
+    hint.textContent=HINT;
     Object.assign(hint.style,{position:'fixed',left:'50%',top:'50%',transform:'translate(-50%,-50%)',padding:'10px 16px',
       background:'rgba(0,0,0,.55)',color:'#fff',font:'14px system-ui,sans-serif',borderRadius:'8px',pointerEvents:'none',zIndex:5});
     document.body.appendChild(hint);
     this.hint=hint;
     const showHint=()=>{hint.style.display=locked()?'none':'block';};
-    listen(document,'pointerlockchange',showHint);
-    listen(document,'pointerlockerror',()=>{this.lockFailed=true;hint.textContent='Mouse capture unavailable: drag to look · WASD move';showHint();});
+    listen(document,'pointerlockchange',()=>{if(locked()){this.lockFailed=false;hint.textContent=HINT;}showHint();});
+    listen(document,'pointerlockerror',()=>{this.lockFailed=true;this.failAt=performance.now();hint.textContent='Mouse capture unavailable: drag to look, or click again · WASD move';showHint();});
     const lock=async()=>{
       try { await canvas.requestPointerLock({unadjustedMovement:true}); }
-      catch { try { await canvas.requestPointerLock(); } catch { this.lockFailed=true; } }
+      catch { try { await canvas.requestPointerLock(); } catch { this.lockFailed=true; this.failAt=performance.now(); } }
     };
     listen(canvas,'contextmenu',e=>e.preventDefault());
-    listen(canvas,'click',()=>{canvas.focus();if(!locked() && !this.lockFailed) lock();});
+    listen(canvas,'click',()=>{canvas.focus();if(!locked() && !this.noLockApi && performance.now()-this.failAt>1500) lock();});
     listen(canvas,'pointerdown',e=>{
       canvas.focus();
       // Drag-to-look only when the browser refuses to capture the mouse.

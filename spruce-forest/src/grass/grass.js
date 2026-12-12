@@ -57,7 +57,7 @@ fn visible(c:vec3f,r:f32)->bool {
 }
 fn vnoise(p:vec2f,seed:u32)->f32 {
   let i=vec2i(floor(p)); let f=p-floor(p); let u=f*f*(3.0-2.0*f);
-  let h=array<f32,4>(
+  var h=array<f32,4>(
     u01(pcg((bitcast<u32>(i.x)*0x9e3779b1u)^pcg(bitcast<u32>(i.y)^seed))),
     u01(pcg((bitcast<u32>(i.x+1)*0x9e3779b1u)^pcg(bitcast<u32>(i.y)^seed))),
     u01(pcg((bitcast<u32>(i.x)*0x9e3779b1u)^pcg(bitcast<u32>(i.y+1)^seed))),

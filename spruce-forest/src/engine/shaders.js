@@ -208,14 +208,14 @@ fn visibility(p:vec3f,n:vec3f)->f32 {
     let uv=nearPos.xy*vec2f(.5,-.5)+.5; let dims=vec2f(textureDimensions(shadowTexture));
     let pixel=vec2i(uv*dims);
     let z=nearPos.z-(.00006+.00010*(1.0-lit));
-    let taps=array<vec2i,4>(vec2i(-2,-1),vec2i(1,-2),vec2i(2,1),vec2i(-1,2));
+    var taps=array<vec2i,4>(vec2i(-2,-1),vec2i(1,-2),vec2i(2,1),vec2i(-1,2));
     var total=0.0; var count=0.0;
     for(var k=0u;k<4u;k++){
       let gap=z-textureLoad(shadowTexture,pixel+taps[k],0,0);
       if(gap>0.0) {total+=gap; count+=1.0;}
     }
     let footprint=clamp(.65+total/max(1.0,count)*220.0*.00465*dims.x/26.0,.65,6.0)/dims;
-    let disk=array<vec2f,8>(vec2f(.17,.18),vec2f(-.37,.19),vec2f(.13,-.51),vec2f(.45,.44),
+    var disk=array<vec2f,8>(vec2f(.17,.18),vec2f(-.37,.19),vec2f(.13,-.51),vec2f(.45,.44),
       vec2f(-.67,-.30),vec2f(.73,-.37),vec2f(-.33,.81),vec2f(-.14,-.94));
     var light=0.0;
     for(var k=0u;k<8u;k++){light+=textureSampleCompareLevel(shadowTexture,shadowSampler,uv+footprint*disk[k],0,z);}

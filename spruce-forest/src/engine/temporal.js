@@ -59,7 +59,7 @@ fn groundHistory(uv:vec2f,dims:vec2f)->vec3f {
   let c=toYCoCg(source);
   var lo=c;var hi=c;var mean=c;var second=c*c;
   // A cross excludes diagonally adjacent sky leaking through a thin stem.
-  let offsets=array<vec2i,4>(vec2i(-1,0),vec2i(1,0),vec2i(0,1),vec2i(0,-1));
+  var offsets=array<vec2i,4>(vec2i(-1,0),vec2i(1,0),vec2i(0,1),vec2i(0,-1));
   for(var k=0u;k<4u;k++){
     let q=clamp(pixel+offsets[k],vec2i(0),vec2i(dims)-1);
     let neighbor=textureLoad(current,q,0);

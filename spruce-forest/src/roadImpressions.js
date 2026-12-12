@@ -422,6 +422,7 @@ export function bakeImpressions(plan,{seed=1729,cell=.25,margin=.22,heightAt=nul
 // ---------------------------------------------------------------------------
 // Height functions mirrored line by line in the WGSL below.
 const fract=x=>x-Math.floor(x);
+// Hash without Sine, after David Hoskins (MIT License).
 function hashP(x,z) {
   let qx=fract(x*.1031),qz=fract(z*.1031),qy=fract((x+z)*.0973);
   const d=qx*(qy+33.33)+qz*(qx+33.33)+qy*(qz+33.33);
@@ -555,6 +556,7 @@ struct Imprint { offset:vec2f, slope:vec2f, h:f32, contact:f32, wet:f32, water:f
 // Per-pixel firmness noise (lug break-up), evaluated once.
 var<private> imCrisp:f32;
 fn imF(i:u32)->f32 {return bitcast<f32>(imprints[i]);}
+// Hash without Sine, after David Hoskins (MIT License).
 fn imHash(x:f32,z:f32)->f32 {
   var qx=fract(x*.1031); var qz=fract(z*.1031); var qy=fract((x+z)*.0973);
   let d=qx*(qy+33.33)+qz*(qx+33.33)+qy*(qz+33.33);
@@ -582,8 +584,9 @@ fn imTread(s:f32,u:f32,hw:f32,pattern:u32,e:f32)->f32 {
   let sipe=1.0-.6*imBars(s/p+half+.5+.55*au*hw/p,.10,e*2.0)*smoothstep(.1,.4,au);
   return max(centre,shoulder)*sipe;
 }
-fn imSoleCurve(x:f32,v:array<f32,8>)->f32 {
-  let xs=array<f32,8>(-.44,-.30,-.17,-.05,.07,.19,.31,.40);
+fn imSoleCurve(x:f32,vIn:array<f32,8>)->f32 {
+  var v=vIn;
+  var xs=array<f32,8>(-.44,-.30,-.17,-.05,.07,.19,.31,.40);
   if(x<=xs[0]) {return v[0];}
   for(var i=1;i<8;i++) {
     if(x<xs[i]) {return v[i-1]+(v[i]-v[i-1])*smoothstep(xs[i-1],xs[i],x);}
@@ -771,7 +774,7 @@ fn roadImprint(world:vec3f,eye:vec3f,n:vec3f,fp:f32,sun:vec3f,mineral:f32)->Impr
     let toward=sun.xz/max(sun.y,.2);
     var blocker=0.0;
     for(var k=0u;k<2u;k++) {
-      let rise=array<f32,2>(.004,.014)[k];
+      var riseT=array<f32,2>(.004,.014); let rise=riseT[k];
       let hk=imSurface(imEval(p+toward*rise,fp,&picks,np));
       blocker=max(blocker,(hk-out.h-rise)/rise);
     }

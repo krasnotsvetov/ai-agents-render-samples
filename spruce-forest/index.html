@@ -5,7 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./src/roadEditor.css">
-  <title>Norway spruce</title>
+  <title>Spruce forest · WebGPU, built by AI agents</title>
+  <meta name="description" content="A Norway spruce and a forest of 100, written from scratch on WebGPU by AI coding agents. Fly up to the needles in your browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Spruce forest · WebGPU, built by AI agents">
+  <meta property="og:description" content="A Norway spruce and a forest of 100, written from scratch on WebGPU. Fly up to the needles in your browser (desktop Chrome or Edge).">
+  <meta property="og:url" content="https://krasnotsvetov.github.io/ai-agents-render-samples/spruce-forest/?scene=forest-lake">
+  <meta property="og:image" content="https://krasnotsvetov.github.io/ai-agents-render-samples/spruce-forest/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <style>
     * { box-sizing: border-box }
     html, body, canvas { margin: 0; width: 100%; height: 100%; display: block }
@@ -37,6 +46,7 @@
       <a href="?scene=forest-ravine">Ravine</a>
       <a href="?scene=forest-ravine-passage">Ravine · under the overhang</a>
       <a href="?scene=forest-ravine-passage&amp;view=upper">Ravine · top of the overhang</a>
+      <a href="https://github.com/krasnotsvetov/ai-agents-render-samples/blob/main/spruce-forest/CREDITS.md" target="_blank" rel="noopener">Credits ↗</a>
     </nav>
   </details>
   <div id="road-build" hidden><span role="status">Rebuilding terrain and planting…</span><a>Return to previous scene</a></div>
@@ -62,6 +72,18 @@
     })();
   })();
   </script>
-  <script type="module" src="./src/main.js?v=fly4"></script>
+  <script>
+  // Phones and tablets: warn before the ~140 MB download (the scene is built for desktop GPUs, mouse and keyboard).
+  (()=>{
+    const start=()=>import('./src/main.js?v=fly4');
+    const touchOnly=matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
+    if(!touchOnly || !navigator.gpu) return start();
+    const el=document.getElementById('loading'), box=el.querySelector('.box'), bar=el.querySelector('.bar');
+    const title=el.querySelector('.title'), note=el.querySelector('.note'), was=[title.textContent,note.textContent];
+    bar.hidden=true; title.textContent='Best on a desktop';
+    note.innerHTML='This scene downloads ~140 MB and is made for a desktop GPU with mouse and keyboard.<br><br><button id="load-anyway" style="font:inherit;padding:.5rem 1rem;border-radius:6px;border:0;background:#fff;color:#26352b">Load anyway</button>';
+    document.getElementById('load-anyway').onclick=()=>{ title.textContent=was[0]; note.textContent=was[1]; bar.hidden=false; const f=el.querySelector('.fill'); f.style.animation='none'; f.offsetWidth; f.style.animation=''; start(); };
+  })();
+  </script>
 </body>
 </html>

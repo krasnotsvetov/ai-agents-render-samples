@@ -29,6 +29,7 @@ fn surfaceFrame(n0: vec3f, px: vec3f, py: vec3f, ux: vec2f, uy: vec2f) -> mat3x3
   return mat3x3f(t, b, n);
 }
 
+// Hash without Sine, after David Hoskins (MIT License).
 fn surfaceHash(p: vec3f) -> f32 {
   var q = fract(p * 0.1031);
   q = q + dot(q, q.yzx + vec3f(33.33));
@@ -162,7 +163,7 @@ fn roadChart(colorTex:texture_2d_array<f32>, normalTex:texture_2d_array<f32>,
     let ray = (r*sunRay.xy)*(size/repeat);
     var blocker = 0.0;
     for (var k=0u;k<3u;k++) {
-      let rise=array<f32,3>(.0015,.004,.009)[k];
+      var riseT=array<f32,3>(.0015,.004,.009); let rise=riseT[k];
       let h=textureSampleGrad(propTex,smp,at+ray*rise,layer,ax,ay).b;
       blocker=max(blocker,((h-props.b)*depth-rise)/rise);
     }
@@ -244,7 +245,7 @@ fn groundChart(colorTex: texture_2d_array<f32>, normalTex: texture_2d_array<f32>
     let stepUV=.5*size*(r*sunRay.xy);
     var blocker=0.0;
     for (var k=0u;k<3u;k++) {
-      let rise=array<f32,3>(.0028,.008,.022)[k];
+      var riseT=array<f32,3>(.0028,.008,.022); let rise=riseT[k];
       let h=textureSampleGrad(propTex,smp,at+stepUV*rise,source,ax,ay).b;
       blocker=max(blocker,((h-props.b)*heightScale-rise)/rise);
     }
@@ -274,7 +275,7 @@ fn groundCharts(colorTex: texture_2d_array<f32>, normalTex: texture_2d_array<f32
   let origin = vec2i(floor(grid)) + select(vec2i(0), vec2i(1), upper);
   let step = select(1, -1, upper);
   let q = select(f, 1.0 - f, upper);
-  let nodes = array<vec2i, 3>(origin, origin + vec2i(step, 0), origin + vec2i(0, step));
+  var nodes = array<vec2i, 3>(origin, origin + vec2i(step, 0), origin + vec2i(0, step));
   let bary = max(vec3f(1.0 - q.x - q.y, q), vec3f(0));
   let squares = bary * bary;
   let fourths = squares * squares;

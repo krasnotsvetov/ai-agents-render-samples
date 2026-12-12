@@ -117,7 +117,7 @@ fn readAppearance(p:vec3f,slope:vec3f,layer:i32,sunIndex:f32,weight:f32) -> Tree
   if(cov<.006){return TreeLight(vec3f(0),vec3f(0),0,0);}
   let ambient=textureSampleGrad(treeSky,leafSampler,uv,layer,dx,dy);
   let bank=textureSampleGrad(treeTransfer,leafSampler,uv,layer,dx,dy);
-  let response=array<f32,${SUN_VIEWS}>(bank.r,bank.g,bank.b,bank.a,ambient.a);
+  var response=array<f32,${SUN_VIEWS}>(bank.r,bank.g,bank.b,bank.a,ambient.a);
   let lo=i32(floor(sunIndex))%${SUN_VIEWS};let hi=(lo+1)%${SUN_VIEWS};
   let directY=mix(response[lo],response[hi],fract(sunIndex));
   let meanY=(dot(bank,vec4f(1))+ambient.a)/${SUN_VIEWS}.0;
