@@ -19,9 +19,9 @@
     #loading .box { width:min(360px,80vw); text-align:center }
     #loading .title { font-size:18px; font-weight:600; margin-bottom:12px }
     #loading .bar { height:6px; border-radius:3px; background:rgba(255,255,255,.25); overflow:hidden }
-    #loading .fill { height:100%; width:0; background:#fff; border-radius:3px; transition:width .3s }
-    #loading .fill.busy { width:35% !important; animation:slide 1.2s ease-in-out infinite }
-    @keyframes slide { from { transform:translateX(-100%) } to { transform:translateX(290%) } }
+    #loading .fill { height:100%; width:100%; background:#fff; border-radius:3px; transform-origin:left; transform:scaleX(.04); animation:grow 30s linear forwards }
+    #loading .fill.full { animation:none; transform:scaleX(1); transition:transform .25s }
+    @keyframes grow { 0% { transform:scaleX(.04) } 7% { transform:scaleX(.25) } 27% { transform:scaleX(.58) } 53% { transform:scaleX(.8) } 83% { transform:scaleX(.9) } 100% { transform:scaleX(.94) } }
     #loading .note { margin-top:10px; font-size:13px; opacity:.85 }
   </style>
 </head>
@@ -44,28 +44,21 @@
   <div id="loading" role="status" aria-live="polite"><div class="box">
     <div class="title">Loading the forest…</div>
     <div class="bar"><div class="fill"></div></div>
-    <div class="note">Downloading scanned textures and models · <span class="mb">0</span> of ~140 MB</div>
+    <div class="note">Downloading scanned textures and models · ~140 MB</div>
   </div></div>
   <script>
-  // Loading screen: progress from finished downloads (decoded sizes, ~140 MB per scene), then the scene build, then hide on the first ready frame.
+  // Loading screen: the bar is a CSS animation (it keeps moving while the page is busy parsing and building); it fills when the first frame is ready.
   (()=>{
-    const EXPECTED=140e6, el=document.getElementById('loading'), fill=el.querySelector('.fill'), note=el.querySelector('.note'), mb=el.querySelector('.mb'), title=el.querySelector('.title');
-    let bytes=0, last=performance.now(), building=false, finished=false;
-    const show=()=>{ if(building||finished) return; fill.style.width=Math.min(97,bytes/EXPECTED*100).toFixed(1)+'%'; mb.textContent=Math.round(bytes/1e6); };
-    try { new PerformanceObserver(list=>{ for(const e of list.getEntries()) bytes+=e.decodedBodySize||e.encodedBodySize||0; last=performance.now(); show(); }).observe({type:'resource',buffered:true}); } catch {}
-    const build=()=>{ building=true; fill.classList.add('busy'); title.textContent='Building the scene…'; note.textContent='Planting trees and baking the terrain · a few seconds'; };
-    const tick=setInterval(()=>{
-      if(finished) return clearInterval(tick);
-      const err=document.getElementById('error').textContent;
-      if(err){ finished=true; el.classList.add('done'); return; }
-      if(!building && bytes>EXPECTED*.85 && performance.now()-last>1500) build();
-    },300);
-    if(!navigator.gpu){ title.textContent='This page needs WebGPU'; note.textContent='Open it in a recent Chrome or Edge on a desktop.'; finished=true; fill.parentNode.hidden=true; return; }
+    const el=document.getElementById('loading'), fill=el.querySelector('.fill'), note=el.querySelector('.note'), title=el.querySelector('.title');
+    if(!navigator.gpu){ title.textContent='This page needs WebGPU'; note.textContent='Open it in a recent Chrome or Edge on a desktop.'; fill.parentNode.hidden=true; return; }
+    let bytes=0;
+    try { new PerformanceObserver(list=>{ for(const e of list.getEntries()) bytes+=e.decodedBodySize||e.encodedBodySize||0; if(bytes>120e6){ title.textContent='Building the scene…'; note.textContent='Planting trees and shaping the terrain'; } }).observe({type:'resource',buffered:true}); } catch {}
+    const hide=()=>{ fill.classList.add('full'); setTimeout(()=>el.classList.add('done'),250); };
+    const watch=setInterval(()=>{ if(document.getElementById('error').textContent){ clearInterval(watch); el.classList.add('done'); } },500);
     (async()=>{
       while(!window.__engine) await new Promise(r=>setTimeout(r,100));
       try { await window.__engine.ready; } catch {}
-      finished=true; fill.classList.remove('busy'); fill.style.width='100%';
-      requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('done')));
+      clearInterval(watch); requestAnimationFrame(()=>requestAnimationFrame(hide));
     })();
   })();
   </script>
