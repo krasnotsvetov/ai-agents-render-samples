@@ -1,0 +1,177 @@
+#scene-menu,
+#road-editor-open,
+.road-editor {
+  font: 14px/1.45 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #23332d;
+}
+#road-editor-open {
+  position: fixed;
+  inset: auto 16px 16px auto;
+  border: 1px solid #ffffff50;
+  border-radius: 5px;
+  padding: 7px 12px;
+  background: #22332de8;
+  color: #fff;
+  cursor: pointer;
+}
+#scene-menu {
+  position: fixed;
+  inset: auto auto 16px 16px;
+  color: #fff;
+}
+#scene-menu summary, #scene-menu nav {
+  border: 1px solid #ffffff50;
+  border-radius: 5px;
+  background: #22332de8;
+}
+#scene-menu summary { padding: 7px 12px; cursor: pointer; }
+#scene-menu nav {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  display: grid;
+  padding: 3px;
+  min-width: max-content;
+}
+#scene-menu a { color: inherit; padding: 5px 10px; text-decoration: none; }
+#scene-menu a:hover, #scene-menu a:focus-visible { text-decoration: underline; }
+.road-editor {
+  --paper: #fcfbf5;
+  --border: #c9cbbd;
+  --active: #205540;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--paper);
+  overflow: hidden;
+}
+.road-editor[open] { display: grid; grid-template: auto minmax(0,1fr) / 300px minmax(0,1fr); }
+.road-editor * { box-sizing: border-box; }
+.road-editor :is(button,input,select) { font: inherit; }
+.road-editor button {
+  min-height: 34px;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--paper);
+  color: #263b32;
+  cursor: pointer;
+}
+.road-editor :is(button,input,select):focus-visible, #road-editor-open:focus-visible {
+  outline: 3px solid #3176ad;
+  outline-offset: 2px;
+}
+.road-editor button:enabled:hover { border-color: #69836f; background: #eef0e5; }
+.road-editor button:disabled { opacity: .46; cursor: default; }
+.road-editor button[aria-pressed=true], .road-editor .primary {
+  background: var(--active);
+  border-color: var(--active);
+  color: white;
+}
+.road-editor button[aria-pressed=true]:hover, .road-editor .primary:enabled:hover { background: #133e2d; }
+.road-head {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.road-head { flex-wrap: wrap; }
+.road-head h1 { font-size: 19px; line-height: 1.15; font-weight: 650; margin: 0 auto 0 0; }
+.road-docs { margin-right: 10px; }
+.road-sidebar { border-right: 1px solid var(--border); overflow-y: auto; }
+.road-section { padding: 12px 14px; border-bottom: 1px solid var(--border); }
+.road-section h2, .road-section summary { margin: 0 0 9px; font-size: 13px; font-weight: 650; }
+.road-section summary { cursor: pointer; margin: 0; }
+.road-section details[open] summary { margin-bottom: 8px; }
+.road-hint, #road-status { margin: 9px 0 0; font-size: 13px; line-height: 1.48; }
+.road-hint { color: #526357; }
+#road-status[data-error=true] { color: #893c19; }
+.road-buttons { display: flex; flex-wrap: wrap; gap: 5px; }
+.road-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0; }
+.road-editor input[type=number] {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 5px 6px;
+  color: inherit;
+  background: white;
+  width: 73px;
+}
+.road-editor hr { margin: 12px 0; border: 0; border-top: 1px solid var(--border); }
+.road-map-wrap { overflow: hidden; min-height: 0; position: relative; }
+#road-map { display: block; width: 100%; height: 100%; background: #dfdfcd; touch-action: none; user-select: none; cursor: crosshair; }
+#road-map:focus-visible { outline: 3px solid #467faf; outline-offset: -3px; }
+.road-map-nav {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 2px;
+}
+.road-map-nav button { font-size: 13px; min-width: 34px; background: #fcfbf5f2; }
+.road-map-readout {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  padding: 5px 8px;
+  border: 1px solid #aeb39e;
+  border-radius: 3px;
+  font: 12px/1.35 "IBM Plex Mono", ui-monospace, monospace;
+  color: #27392e;
+  background: #fcfbf5ee;
+  pointer-events: none;
+}
+.road-map-key {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  color: #364d3e;
+  font: 600 12px/1.2 "Inter", system-ui, sans-serif;
+  pointer-events: none;
+}
+.road-coordinates { font-variant-numeric: tabular-nums; }
+@media (max-width: 660px) {
+  .road-editor[open] { grid-template: auto minmax(38%,1fr) minmax(0,40%) / 1fr; }
+  .road-map-wrap { grid-row: 2; }
+  .road-sidebar { grid-row: 3; border-top: 1px solid var(--border); border-right: 0; }
+  .road-head { padding: 7px; gap: 5px; }
+  .road-head h1 { font-size: 16px; }
+  .road-section { padding: 10px; }
+}
+.road-editor [hidden] { display: none; }
+
+.road-tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.road-tools button { padding: 4px 6px; display: flex; justify-content: space-between; align-items: center; }
+.road-editor kbd {
+  font: 600 10px/1 "IBM Plex Mono", ui-monospace, monospace;
+  padding: 2px 4px; border: 1px solid currentColor; border-radius: 3px; opacity: .6;
+}
+.road-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin: 8px 0; }
+.road-grid .road-buttons { grid-column: 1/-1; }
+.road-field { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: #3d5045; }
+.road-field input[type=number], .road-field select { width: 100%; }
+.road-editor select {
+  border: 1px solid var(--border); border-radius: 4px; padding: 5px 4px; background: white; color: inherit;
+}
+.road-presets button { min-height: 28px; padding: 2px 7px; font-size: 12px; }
+.road-check { display: flex; align-items: center; gap: 7px; margin: 6px 0; font-size: 13px; }
+.road-network { margin: 8px 0 0; }
+.road-network button { min-height: 28px; padding: 2px 8px; font-size: 12px; }
+.road-warn, #road-inspector-note[data-error=true] { color: #893c19; font-size: 13px; margin: 9px 0 4px; }
+.road-conflict {
+  display: block; width: 100%; text-align: left; margin: 3px 0; min-height: 28px !important;
+  border-color: #d9a48e !important; background: #fbefe8 !important; font-size: 12px;
+}
+.road-opts[hidden] { display: none; }
+#road-map .road-dim { pointer-events: none; font-family: "Inter", system-ui, sans-serif; }
+@media (max-height: 820px) {
+  .road-section { padding: 9px 12px; }
+  .road-hint, #road-status { margin-top: 6px; font-size: 12px; line-height: 1.4; }
+  .road-editor button { min-height: 30px; }
+}
+
+.landform-section { grid-column: 1 / -1; width: 100%; max-height: 100px; background: #e7e8d9; }

@@ -1,0 +1,220 @@
+{
+  "prototypes": [
+    {
+      "name": "boulder_01",
+      "diameterMeters": 1.830334186553955,
+      "lods": [
+        {
+          "vertexOffset": 0,
+          "vertexCount": 3330,
+          "indexOffset": 53280,
+          "indexCount": 19884
+        },
+        {
+          "vertexOffset": 93048,
+          "vertexCount": 362,
+          "indexOffset": 98840,
+          "indexCount": 2124
+        },
+        {
+          "vertexOffset": 103088,
+          "vertexCount": 290,
+          "indexOffset": 107728,
+          "indexCount": 1692
+        }
+      ]
+    },
+    {
+      "name": "rock_moss_set_01_rock01",
+      "diameterMeters": 3.368804454803467,
+      "lods": [
+        {
+          "vertexOffset": 111112,
+          "vertexCount": 1675,
+          "indexOffset": 137912,
+          "indexCount": 10038
+        },
+        {
+          "vertexOffset": 157988,
+          "vertexCount": 219,
+          "indexOffset": 161492,
+          "indexCount": 1302
+        },
+        {
+          "vertexOffset": 164096,
+          "vertexCount": 77,
+          "indexOffset": 165328,
+          "indexCount": 450
+        }
+      ]
+    },
+    {
+      "name": "rock_moss_set_01_rock02",
+      "diameterMeters": 3.2637205123901367,
+      "lods": [
+        {
+          "vertexOffset": 166228,
+          "vertexCount": 1621,
+          "indexOffset": 192164,
+          "indexCount": 9864
+        },
+        {
+          "vertexOffset": 211892,
+          "vertexCount": 196,
+          "indexOffset": 215028,
+          "indexCount": 1290
+        },
+        {
+          "vertexOffset": 217608,
+          "vertexCount": 137,
+          "indexOffset": 219800,
+          "indexCount": 942
+        }
+      ]
+    },
+    {
+      "name": "rock_moss_set_01_rock03",
+      "diameterMeters": 2.1085824966430664,
+      "lods": [
+        {
+          "vertexOffset": 221684,
+          "vertexCount": 1650,
+          "indexOffset": 248084,
+          "indexCount": 9900
+        },
+        {
+          "vertexOffset": 267884,
+          "vertexCount": 220,
+          "indexOffset": 271404,
+          "indexCount": 1320
+        },
+        {
+          "vertexOffset": 274044,
+          "vertexCount": 63,
+          "indexOffset": 275052,
+          "indexCount": 378
+        }
+      ]
+    },
+    {
+      "name": "rock_moss_set_01_rock05",
+      "diameterMeters": 2.998663902282715,
+      "lods": [
+        {
+          "vertexOffset": 275808,
+          "vertexCount": 1652,
+          "indexOffset": 302240,
+          "indexCount": 9900
+        },
+        {
+          "vertexOffset": 322040,
+          "vertexCount": 221,
+          "indexOffset": 325576,
+          "indexCount": 1314
+        },
+        {
+          "vertexOffset": 328204,
+          "vertexCount": 57,
+          "indexOffset": 329116,
+          "indexCount": 330
+        }
+      ]
+    },
+    {
+      "name": "rock_moss_set_01_rock06",
+      "diameterMeters": 2.757303237915039,
+      "lods": [
+        {
+          "vertexOffset": 329776,
+          "vertexCount": 1652,
+          "indexOffset": 356208,
+          "indexCount": 9900
+        },
+        {
+          "vertexOffset": 376008,
+          "vertexCount": 222,
+          "indexOffset": 379560,
+          "indexCount": 1320
+        },
+        {
+          "vertexOffset": 382200,
+          "vertexCount": 57,
+          "indexOffset": 383112,
+          "indexCount": 330
+        }
+      ]
+    },
+    {
+      "name": "rock_07",
+      "diameterMeters": 0.32027697563171387,
+      "lods": [
+        {
+          "vertexOffset": 383772,
+          "vertexCount": 550,
+          "indexOffset": 392572,
+          "indexCount": 3288
+        },
+        {
+          "vertexOffset": 399148,
+          "vertexCount": 221,
+          "indexOffset": 402684,
+          "indexCount": 1314
+        },
+        {
+          "vertexOffset": 405312,
+          "vertexCount": 66,
+          "indexOffset": 406368,
+          "indexCount": 384
+        }
+      ]
+    },
+    {
+      "name": "rock_09",
+      "diameterMeters": 0.1446245163679123,
+      "lods": [
+        {
+          "vertexOffset": 407136,
+          "vertexCount": 552,
+          "indexOffset": 415968,
+          "indexCount": 3300
+        },
+        {
+          "vertexOffset": 422568,
+          "vertexCount": 222,
+          "indexOffset": 426120,
+          "indexCount": 1320
+        },
+        {
+          "vertexOffset": 428760,
+          "vertexCount": 58,
+          "indexOffset": 429688,
+          "indexCount": 336
+        }
+      ]
+    },
+    {
+      "name": "stone_01",
+      "diameterMeters": 0.14686474204063416,
+      "lods": [
+        {
+          "vertexOffset": 430360,
+          "vertexCount": 736,
+          "indexOffset": 442136,
+          "indexCount": 4404
+        },
+        {
+          "vertexOffset": 450944,
+          "vertexCount": 222,
+          "indexOffset": 454496,
+          "indexCount": 1320
+        },
+        {
+          "vertexOffset": 457136,
+          "vertexCount": 76,
+          "indexOffset": 458352,
+          "indexCount": 444
+        }
+      ]
+    }
+  ]
+}

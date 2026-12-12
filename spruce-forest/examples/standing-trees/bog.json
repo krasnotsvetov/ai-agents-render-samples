@@ -1,0 +1,12 @@
+{
+  "stand":{"count":100,"center":[23,35],"radius":76},
+  "regions":[
+    {"id":"bog-east-ridge","polygon":[[47,40],[62,50],[65,69],[48,79],[51,88],[80,74],[74,47],[57,33]],"density":1.4,"minScale":0.63,"seed":1773},
+    {"id":"bog-north-hummocks","polygon":[[19,55],[26,45],[40,39],[50,44],[56,35],[39,27],[20,35],[11,47]],"density":1.2,"minScale":0.66,"seed":7212},
+    {"id":"bog-south-ridge","polygon":[[16,61],[28,73],[41,75],[50,71],[58,79],[44,88],[25,88],[11,73]],"density":1.25,"minScale":0.72,"seed":9102},
+    {"id":"road-edge","polygon":[[-9,-13],[9,-14],[16,21],[14,54],[1,51],[-5,22]],"density":1.35,"minScale":0.76,"seed":3347}
+  ],
+  "instances":[],
+  "exclude":[{"x":27,"z":40,"r":3.6}],
+  "farRing":{"inner":81,"outer":196,"density":1.02,"seed":8308}
+}

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "trackProfile": "woodland",
+  "seed": 1729,
+  "bushes": {
+    "instances": [
+      {"id":"shore-willow","form":"mixed","species":"willow","x":10,"z":26,"size":1.1,"seed":97},
+      {"id":"shade-willow","form":"mixed","species":"willow","x":16,"z":4,"size":0.95,"seed":319},
+      {"id":"shade-bilberry","form":"mixed","species":"bilberry","x":20,"z":0,"size":1.2,"seed":212},
+      {"id":"open-bilberry","form":"mixed","species":"bilberry","x":2,"z":26,"size":1.05,"seed":681}
+    ],
+    "scatter": [
+      {"id":"north-bank","form":"mixed","species":"willow","x":16,"z":24,"count":12,"radius":9,"seed":112},
+      {"id":"south-bank","form":"mixed","species":"willow","x":16,"z":-21,"count":14,"radius":9,"seed":171},
+      {"id":"edge-thicket","form":"mixed","species":"willow","x":-3,"z":33,"count":9,"radius":6,"size":0.8,"seed":53},
+      {"id":"understory","form":"mixed","species":"bilberry","x":17,"z":4,"count":65,"radius":10,"habitat":"shade","seed":89},
+      {"id":"ride-margin","form":"mixed","species":"bilberry","x":1,"z":26,"count":42,"radius":5,"seed":2903},
+      {"id":"south-colony","form":"mixed","species":"bilberry","x":15,"z":-17,"count":54,"radius":7,"seed":821}
+    ]
+  }
+}

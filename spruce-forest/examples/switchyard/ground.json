@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "seed": 5941,
+  "trackProfile": "graded",
+  "roads": {"version":1,"edges":[
+    {"id":"haul","width":2.5,"points":[[8,-14],[7.5,-9],[6,-3]]},
+    {"id":"loading","width":2.25,"points":[[6,-3],[10,-2],[15,0],[24,2]]},
+    {"id":"return","width":2.5,"points":[[6,-3],[5,4],[3,12]]}
+  ]},
+  "soil": {
+    "regions": [
+      {"id":"cut-bank","x":-5,"z":-5,"radius":4.3,"feather":1.1,"material":"duff","strength":0.92},
+      {"id":"gravel-apron","x":19,"z":6,"radius":3.6,"feather":0.9,"material":"mineral"}
+    ]
+  },
+  "grass": {
+    "seed": 2167, "density": 0.85,
+    "regions": [
+      {"id":"loading-clearance","x":18,"z":-5,"radius":3.1,"feather":0.65,"density":0},
+      {"id":"cut-bank-growth","x":-7,"z":-5.4,"radius":3.5,"feather":0.9,"density":2.4},
+      {"id":"outer-verge","x":20,"z":10.5,"radius":2.8,"feather":0.8,"density":1.8}
+    ]
+  },
+  "props": {
+    "scatter":{"logs":0.45,"boulders":0.6,"stones":0.75},
+    "logs":[{"id":"snag-17","x":-10,"z":2,"yaw":0.32,"length":5.4,"radius":0.21,"decay":3,"butt":"snapped"}],
+    "stones":[
+      {"id":"cut-stone","x":-7.3,"z":-5.45,"diameter":0.64,"moss":0.3},
+      {"id":"survey-cobble","x":-6.1,"z":5.8,"diameter":0.32},
+      {"id":"east-erratic","x":20.8,"z":7.1,"diameter":0.92,"moss":0.12}
+    ]
+  },
+  "extras": {"surveyMarker":{"x":-8.5,"z":4.5,"phase":0.4}}
+}

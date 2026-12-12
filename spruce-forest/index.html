@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./src/roadEditor.css">
+  <title>Norway spruce</title>
+  <style>
+    * { box-sizing: border-box }
+    html, body, canvas { margin: 0; width: 100%; height: 100%; display: block }
+    body { background: #8497a4; overflow: hidden }
+    canvas { touch-action: none; outline: none }
+    #road-build { position:absolute; top:1rem; left:1rem; padding:.75rem 1rem; background:#f7f6eb; color:#26352b; font:15px system-ui }
+    #road-build a { margin-left:.7rem; color:inherit }
+    #error { position: absolute; inset: auto 1rem 1rem; font: 16px system-ui; color: white; }
+  </style>
+</head>
+<body>
+  <canvas tabindex="0" aria-label="Norway spruce in a forest clearing. Click to capture the mouse and look around (Esc releases). W A S D fly where you look, E or Space up, Q or C down, Shift faster, scroll changes speed."></canvas>
+  <details id="scene-menu" hidden>
+    <summary>Scenes</summary>
+    <nav aria-label="Playground scenes">
+      <a href="?scene=single">Single spruce</a>
+      <a href="?scene=forest&amp;trees=100">Forest · 100</a>
+      <a href="?scene=forest-lake">Lake</a>
+      <a href="?scene=forest-bog">Bog</a>
+      <a href="?scene=forest-ravine">Ravine</a>
+      <a href="?scene=forest-ravine-passage">Ravine · under the overhang</a>
+      <a href="?scene=forest-ravine-passage&amp;view=upper">Ravine · top of the overhang</a>
+    </nav>
+  </details>
+  <div id="road-build" hidden><span role="status">Rebuilding terrain and planting…</span><a>Return to previous scene</a></div>
+  <div id="error" role="alert"></div>
+  <script type="module" src="./src/main.js?v=fly4"></script>
+</body>
+</html>

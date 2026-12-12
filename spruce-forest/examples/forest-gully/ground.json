@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "seed": 4323,
+  "trackProfile": "woodland",
+  "landforms": [
+    {
+      "id": "spring-gully",
+      "type": "ravine",
+      "centerline": [
+        [
+          34,
+          -44
+        ],
+        [
+          28,
+          -30
+        ],
+        [
+          30,
+          -16
+        ],
+        [
+          22,
+          -4
+        ],
+        [
+          10,
+          2
+        ],
+        [
+          -2,
+          10
+        ],
+        [
+          -16,
+          12
+        ],
+        [
+          -30,
+          22
+        ],
+        [
+          -40,
+          36
+        ]
+      ],
+      "depth": [
+        0.4,
+        0.8,
+        1.3,
+        1.9,
+        2.4,
+        2.9,
+        3.3,
+        3.6,
+        3.6
+      ],
+      "floorWidth": 1.6,
+      "sideSlope": [
+        40,
+        46
+      ],
+      "meander": 0.6,
+      "roughness": 0.6,
+      "slumps": 0.5,
+      "sideGullies": 0.4,
+      "seed": 7,
+      "stream": true
+    },
+    {
+      "id": "west-notch",
+      "type": "gully",
+      "centerline": [
+        [
+          -22,
+          -30
+        ],
+        [
+          -18,
+          -18
+        ],
+        [
+          -12,
+          -6
+        ],
+        [
+          -6,
+          4
+        ],
+        [
+          -2,
+          10
+        ]
+      ],
+      "depth": [
+        0.35,
+        0.5,
+        0.7,
+        1.0,
+        1.4
+      ],
+      "seed": 8
+    },
+    {
+      "id": "north-terrace",
+      "type": "edge",
+      "centerline": [
+        [
+          -48,
+          -8
+        ],
+        [
+          -40,
+          -14
+        ],
+        [
+          -30,
+          -22
+        ],
+        [
+          -18,
+          -40
+        ]
+      ],
+      "depth": 0.7,
+      "floorWidth": 7,
+      "side": "left",
+      "seed": 9
+    },
+    {
+      "id": "terrace-scarp",
+      "type": "bank",
+      "centerline": [
+        [
+          -30,
+          -6
+        ],
+        [
+          -33,
+          10
+        ],
+        [
+          -34,
+          26
+        ],
+        [
+          -31,
+          42
+        ],
+        [
+          -26,
+          58
+        ]
+      ],
+      "depth": [
+        2.2,
+        3.0,
+        3.6,
+        3.4,
+        2.6
+      ],
+      "floorWidth": 18,
+      "sideSlope": 36,
+      "roughness": 0.5,
+      "slumps": 0.6,
+      "side": "left",
+      "seed": 10
+    }
+  ],
+  "extras": {
+    "scene": {
+      "name": "Held-out gully system (seed 4323)",
+      "trees": 100,
+      "start": {
+        "pos": [
+          6,
+          1.7,
+          -6
+        ],
+        "target": [
+          -2,
+          0,
+          10
+        ],
+        "fov": 60
+      }
+    }
+  }
+}

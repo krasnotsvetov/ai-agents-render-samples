@@ -1,0 +1,343 @@
+{
+  "version": 1,
+  "seed": 1729,
+  "trackProfile": "woodland",
+  "roads": {
+    "version": 1,
+    "edges": [
+      {"id": "forest-road-west", "width": 3, "points": [[-169.1, 43.91], [-139.1, 49.91], [-119.1, 51.91], [-101.1, 50.91]]},
+      {
+        "id": "forest-road-east",
+        "width": 3,
+        "points": [
+          [-101.1,50.91],
+          [-79.1,55.91],
+          [-51.1,58.91],
+          [-27.1,60.91],
+          [20.9,65.91],
+          [60.9,73.91],
+          [100.9,69.91],
+          [135.9,61.91]
+        ]
+      },
+      {
+        "id": "lake-spur",
+        "width": 2.4,
+        "points": [
+          [-101.1,50.91],
+          [-100.1,43.91],
+          [-96.1,38.41],
+          [-88.1,35.91],
+          [-79.1,35.41],
+          [-70.1,34.41],
+          [-65,30.5],
+          [-61.5,27]
+        ]
+      }
+    ]
+  },
+  "soil": {
+    "regions": [
+      {"id": "landing-gravel", "x": -83.1, "z": 30.41, "radius": 3.2, "feather": 1.5, "material": "mineral", "strength": 0.5},
+      {"id": "point-duff", "x": -57.6, "z": 17.91, "radius": 7, "feather": 3, "material": "duff", "strength": 0.5},
+      {"id": "spur-wear", "x": -91.1, "z": 36.91, "radius": 3, "feather": 1.5, "material": "mineral", "strength": 0.3}
+    ]
+  },
+  "grass": {
+    "seed": 17291,
+    "density": 1,
+    "regions": [
+      {"id": "landing-bare", "x": -83.1, "z": 30.41, "radius": 2.8, "feather": 1.2, "density": 0.25},
+      {"id": "spur-verge", "x": -84.1, "z": 38.91, "radius": 6, "feather": 3, "density": 1.4}
+    ]
+  },
+  "props": {
+    "scatter": {"logs": 0.07, "boulders": 0.5, "stones": 0.6},
+    "logs": [
+      {"id": "spur-windthrow", "x": -105.1, "z": 34.91, "yaw": 5.183, "length": 9, "radius": 0.22, "decay": 2, "butt": "uprooted"},
+      {"id": "point-snag-fall", "x": -60.1, "z": 21.41, "yaw": 5.933, "length": 8, "radius": 0.2, "decay": 3, "butt": "snapped"},
+      {"id": "road-old", "x": -69.1, "z": 47.91, "yaw": 6.083, "length": 12, "radius": 0.25, "decay": 4, "butt": "snapped"},
+      {"id": "north-bank-old", "x": -75, "z": -52, "yaw": 3.683, "length": 10, "radius": 0.23, "decay": 3, "butt": "snapped"},
+      {"id": "east-bank-rotten", "x": -6, "z": -24, "yaw": 4.833, "length": 7, "radius": 0.19, "decay": 5, "butt": "snapped"},
+      {"id": "south-snap", "x": -35, "z": 92, "yaw": 4.383, "length": 9, "radius": 0.2, "decay": 2, "butt": "snapped"},
+      {"id": "east-windthrow", "x": 5.9, "z": 49.91, "yaw": 3.383, "length": 10, "radius": 0.22, "decay": 3, "butt": "uprooted"}
+    ],
+    "stones": [
+      {"id": "landing-boulder", "x": -86.6, "z": 30.71, "diameter": 1.1, "moss": 0.35},
+      {"id": "point-erratic", "x": -56.6, "z": 16.41, "diameter": 1.6, "moss": 0.6},
+      {"id": "spur-stone", "x": -99.6, "z": 36.41, "diameter": 0.6, "moss": 0.6},
+      {"id": "north-erratic", "x": -49.1, "z": -42.09, "diameter": 1.6, "moss": 0.7}
+    ]
+  },
+  "bushes": {
+    "instances": [
+      {"id": "shore-willow-0-0", "species": "willow", "x": -68.37, "z": -40.71, "size": 1.28, "seed": 9000},
+      {"id": "shore-sprout-0-0", "species": "willow", "x": -70.56, "z": -40.11, "size": 0.62, "seed": 9500},
+      {"id": "shore-willow-2-0", "species": "willow", "x": -52.41, "z": -34.01, "size": 1.26, "seed": 9002},
+      {"id": "shore-sprout-2-0", "species": "willow", "x": -51.57, "z": -35.55, "size": 0.84, "seed": 9502},
+      {"id": "shore-willow-3-0", "species": "willow", "x": -44.24, "z": -36.29, "size": 1.1, "seed": 9003},
+      {"id": "shore-sprout-3-0", "species": "willow", "x": -45.64, "z": -34.48, "size": 0.85, "seed": 9503},
+      {"id": "shore-willow-5-0", "species": "willow", "x": -25.58, "z": -29.22, "size": 1.31, "seed": 9005},
+      {"id": "shore-willow-14-0", "species": "willow", "x": -21.7, "z": 20.21, "size": 0.73, "seed": 9014},
+      {"id": "shore-sprout-14-0", "species": "willow", "x": -20.7, "z": 22.15, "size": 0.83, "seed": 9514},
+      {"id": "shore-willow-20-0", "species": "willow", "x": -58.13, "z": 12.47, "size": 0.88, "seed": 9020},
+      {"id": "shore-sprout-20-0", "species": "willow", "x": -56.37, "z": 13.57, "size": 0.82, "seed": 9520},
+      {"id": "shore-willow-21-0", "species": "willow", "x": -60.28, "z": 19.25, "size": 1.32, "seed": 9021},
+      {"id": "shore-willow-26-1", "species": "willow", "x": -105.41, "z": 16.38, "size": 1.16, "seed": 9026},
+      {"id": "shore-sprout-26-1", "species": "willow", "x": -103.09, "z": 15.35, "size": 0.92, "seed": 9526},
+      {"id": "shore-willow-28-0", "species": "willow", "x": -111.48, "z": -1.46, "size": 1.19, "seed": 9028},
+      {"id": "shore-willow-30-0", "species": "willow", "x": -104.89, "z": -19.57, "size": 1.24, "seed": 9030},
+      {"id": "shore-willow-33-2", "species": "willow", "x": -84.33, "z": -38.78, "size": 1.06, "seed": 9033},
+      {"id": "shore-sprout-33-2", "species": "willow", "x": -86.15, "z": -37.49, "size": 0.73, "seed": 9533},
+      {"id": "shore-willow-34-1", "species": "willow", "x": -75.14, "z": -43.34, "size": 1.04, "seed": 9034}
+    ],
+    "scatter": [
+      {"id": "spur-understory", "species": "bilberry", "x": -105.1, "z": 27.91, "radius": 9, "count": 260, "habitat": "shade", "seed": 7101},
+      {"id": "road-understory-a", "species": "bilberry", "x": -79.1, "z": 67.91, "radius": 11, "count": 480, "habitat": "shade", "seed": 7102},
+      {"id": "road-understory-b", "species": "bilberry", "x": -39.1, "z": 45.91, "radius": 11, "count": 480, "habitat": "shade", "seed": 7103},
+      {"id": "point-carpet", "species": "bilberry", "x": -57.6, "z": 20.91, "radius": 5, "count": 160, "habitat": "any", "seed": 7104, "size": 0.9},
+      {"id": "south-bay-shore", "species": "bilberry", "x": -33.1, "z": 37.91, "radius": 8, "count": 260, "habitat": "shade", "seed": 7105},
+      {"id": "west-shore", "species": "bilberry", "x": -117.1, "z": 1.91, "radius": 9, "count": 300, "habitat": "shade", "seed": 7106},
+      {"id": "east-forest", "species": "bilberry", "x": 2.9, "z": 27.91, "radius": 11, "count": 450, "habitat": "shade", "seed": 7107},
+      {"id": "north-forest", "species": "bilberry", "x": -59.1, "z": -50.09, "radius": 12, "count": 450, "habitat": "shade", "seed": 7108},
+      {"id": "north-east-forest", "species": "bilberry", "x": -14.1, "z": -36.09, "radius": 10, "count": 380, "habitat": "shade", "seed": 7109}
+    ]
+  },
+  "water": {
+    "bodies": [
+      {
+        "id": "forest-lake",
+        "type": "lake",
+        "perimeter": [
+          [-68.6,-38.8],
+          [-62,-36.1],
+          [-55.6,-32.8],
+          [-49,-32.1],
+          [-42,-33.1],
+          [-35,-31.9],
+          [-28.5,-28.7],
+          [-22.6,-24.7],
+          [-23.4,-19.2],
+          [-30,-16.9],
+          [-30.5,-11.2],
+          [-23.5,-10.6],
+          [-18.5,-7.1],
+          [-18.3,-0.3],
+          [-23.2,4.6],
+          [-29.5,7.4],
+          [-31.8,13.7],
+          [-27.7,19.6],
+          [-22.4,23.3],
+          [-28.1,27.4],
+          [-35.2,28.2],
+          [-42.1,27],
+          [-48.2,23.2],
+          [-51.1,16.9],
+          [-53.7,10.2],
+          [-59.2,9.4],
+          [-62.6,15.7],
+          [-66.5,21.7],
+          [-72.7,25],
+          [-79.9,25.1],
+          [-87,24.3],
+          [-93.2,20.7],
+          [-98.6,16],
+          [-103.6,10.8],
+          [-107.3,4.6],
+          [-109.5,-2.1],
+          [-108.8,-8.7],
+          [-105.4,-15],
+          [-100.6,-20.4],
+          [-95.2,-25.1],
+          [-89.4,-29.4],
+          [-83.4,-33.3],
+          [-77.4,-37.2],
+          [-70.4,-38.4]
+        ],
+        "seed": 1171,
+        "depth": 4.5,
+        "profile": "shelf",
+        "optics": {"preset": "humic"},
+        "shore": {
+          "forms": {"rocky": 1.1, "reedy": 1, "peat": 0.8, "beach": 0.5},
+          "reeds": 1.2,
+          "lilies": 1,
+          "boulders": 1.2,
+          "logs": 1.2,
+          "seed": 2718,
+          "erodedBanks": [{"at": [-19.24, -0.48], "length": 7}]
+        }
+      },
+      {
+        "id": "road-pond",
+        "type": "pond",
+        "perimeter": [
+          [-26.41,77.96],
+          [-27.16,80.12],
+          [-30.22,79.47],
+          [-32.55,77.88],
+          [-33.88,75.88],
+          [-34.09,73.77],
+          [-32.25,72.73],
+          [-29.76,72.12],
+          [-27.23,73.97],
+          [-26.44,76.11]
+        ],
+        "seed": 1172,
+        "depth": 0.8,
+        "profile": "bowl",
+        "optics": {"preset": "humic"}
+      }
+    ]
+  },
+  "extras": {
+    "scene": {
+      "name": "Forest track along a boreal lake",
+      "trees": 1000,
+      "start": {"pos": [-97.6, 1.7, 39.41], "target": [-29.1, 1, -12.09], "fov": 60},
+      "views": {
+        "shore-path": {"pos": [-75, 1.7, 29], "target": [-65, 1, -25], "fov": 60},
+        "across-lake": {"pos": [-57.5, 1.7, 17], "target": [-59, 1, -32], "fov": 62},
+        "landing": {"pos": [-85, 1.7, 30], "target": [-60, 1, -30], "fov": 62},
+        "road-walk": {"pos": [-149, 1.7, 48], "target": [-101, 1.4, 51], "fov": 60},
+        "overview": {"pos": [10, 45, 60], "target": [-60, 0, -2], "fov": 55}
+      }
+    }
+  },
+  "trees": {
+    "stand": {"count": 320, "center": [-66, 3], "radius": 94},
+    "regions": [
+      {
+        "id": "north-bank",
+        "polygon": [
+          [-109,-19],
+          [-100,-32],
+          [-78,-46],
+          [-62,-46],
+          [-53,-39],
+          [-35,-39],
+          [-20,-30],
+          [-12,-34],
+          [-28,-49],
+          [-61,-57],
+          [-89,-56],
+          [-115,-35]
+        ],
+        "density": 1.39,
+        "minScale": 0.45,
+        "seed": 7837,
+        "ageMix": {"mature": 0.73, "young": 0.27}
+      },
+      {
+        "id": "east-bank",
+        "polygon": [
+          [-20,-32],
+          [-11,-26],
+          [-13,-11],
+          [-8,-5],
+          [-13,14],
+          [-16,26],
+          [-26,37],
+          [-20,41],
+          [-5,31],
+          [4,12],
+          [2,-7],
+          [6,-26],
+          [-2,-38]
+        ],
+        "density": 1.09,
+        "minScale": 0.45,
+        "seed": 14452,
+        "ageMix": {"mature": 0.73, "young": 0.27}
+      },
+      {
+        "id": "west-bank",
+        "polygon": [
+          [-103,18],
+          [-115,7],
+          [-116,-11],
+          [-109,-23],
+          [-99,-33],
+          [-113,-40],
+          [-128,-25],
+          [-132,-6],
+          [-126,16],
+          [-115,28]
+        ],
+        "density": 1.18,
+        "minScale": 0.45,
+        "seed": 17628,
+        "ageMix": {"mature": 0.73, "young": 0.27}
+      },
+      {
+        "id": "south-bank",
+        "polygon": [
+          [-103,20],
+          [-90,26],
+          [-73,29],
+          [-64,25],
+          [-57,14],
+          [-51,27],
+          [-35,32],
+          [-27,30],
+          [-25,42],
+          [-41,46],
+          [-60,35],
+          [-78,40],
+          [-104,33]
+        ],
+        "density": 0.97,
+        "minScale": 0.51,
+        "seed": 16531,
+        "ageMix": {"mature": 0.73, "young": 0.27}
+      },
+      {
+        "id": "west-track",
+        "polygon": [[-159,34],[-126,28],[-99,32],[-98,59],[-128,62],[-154,58]],
+        "density": 0.96,
+        "minScale": 0.78,
+        "seed": 16795,
+        "ageMix": {"mature": 0.7, "young": 0.3}
+      }
+    ],
+    "instances": [
+      {"id": "bank-spruce-1", "x": -25.43, "z": -14.71, "scale": 0.85, "seed": 1205},
+      {"id": "bank-spruce-2", "x": -26.79, "z": 11.55, "scale": 1.18, "seed": 1235},
+      {"id": "bank-spruce-3", "x": -77.33, "z": 40.61, "scale": 1.14, "seed": 1264},
+      {"id": "bank-spruce-4", "x": -113.33, "z": 0.21, "scale": 1.1, "seed": 1295},
+      {"id": "bank-spruce-5", "x": -55.23, "z": -37.04, "scale": 1.06, "seed": 1327},
+      {"id": "bank-spruce-6", "x": -88.72, "z": -33.62, "scale": 1.03, "seed": 1356},
+      {"id": "bank-spruce-7", "x": -74.8, "z": -41.42, "scale": 0.99, "seed": 1391},
+      {"id": "bank-spruce-8", "x": -62.42, "z": 21.61, "scale": 0.95, "seed": 1418},
+      {"id": "bank-spruce-9", "x": -15.22, "z": -3.62, "scale": 0.91, "seed": 1451},
+      {"id": "bank-spruce-10", "x": -106.62, "z": 12.74, "scale": 0.87, "seed": 1480},
+      {"id": "bank-spruce-11", "x": -102.29, "z": -24.34, "scale": 1.2, "seed": 1511},
+      {"id": "bank-spruce-12", "x": -38.9, "z": 31.66, "scale": 1.16, "seed": 1547},
+      {"id": "bank-spruce-13", "x": -92.94, "z": 26.12, "scale": 1.12, "seed": 1598},
+      {"id": "bank-spruce-14", "x": -22.68, "z": 17.95, "scale": 1.08, "seed": 1605},
+      {"id": "bank-spruce-15", "x": -18.74, "z": -26.25, "scale": 1.04, "seed": 1641},
+      {"id": "bank-spruce-16", "x": -29.75, "z": -33.56, "scale": 1.01, "seed": 1669},
+      {"id": "bank-cohort-1", "x": -53.08, "z": -37.04, "scale": 0.26, "seed": 7112},
+      {"id": "bank-cohort-2", "x": -57.91, "z": -39.12, "scale": 0.49, "seed": 7209},
+      {"id": "bank-cohort-3", "x": -55.21, "z": -40.77, "scale": 0.7, "seed": 7306},
+      {"id": "bank-cohort-4", "x": -71.94, "z": -40.21, "scale": 0.38, "seed": 7403},
+      {"id": "bank-cohort-5", "x": -75.08, "z": -44.98, "scale": 0.65, "seed": 7500},
+      {"id": "bank-cohort-6", "x": -31.15, "z": -37.09, "scale": 0.79, "seed": 7597},
+      {"id": "bank-cohort-7", "x": -33.05, "z": -34.04, "scale": 0.51, "seed": 7694},
+      {"id": "bank-cohort-8", "x": -26.24, "z": -32.4, "scale": 0.28, "seed": 7791},
+      {"id": "bank-cohort-9", "x": -22.18, "z": -15.83, "scale": 0.66, "seed": 7888},
+      {"id": "bank-cohort-10", "x": -27.79, "z": -12.96, "scale": 0.42, "seed": 7985},
+      {"id": "bank-cohort-11", "x": -110.17, "z": 13.6, "scale": 0.81, "seed": 8082},
+      {"id": "bank-cohort-12", "x": -108.04, "z": 9.86, "scale": 0.56, "seed": 8179},
+      {"id": "bank-cohort-13", "x": -42.23, "z": 32.01, "scale": 0.37, "seed": 8276},
+      {"id": "bank-cohort-14", "x": -40.18, "z": 35.35, "scale": 0.71, "seed": 8373}
+    ],
+    "exclude": [
+      {"x": -57.5, "z": 17, "r": 3.8},
+      {"polygon": [[-155, 39.1], [-132, 40.5], [-121, 42.4], [-122, 56.9], [-137, 56.8], [-155, 55.2]]},
+      {"x": -74, "z": 25, "r": 6.2},
+      {"x": -83, "z": 26, "r": 5.8}
+    ],
+    "farRing": {"inner": 100, "outer": 214, "density": 1.12, "seed": 6349}
+  }
+}
