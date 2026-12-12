@@ -14,6 +14,15 @@
     #road-build { position:absolute; top:1rem; left:1rem; padding:.75rem 1rem; background:#f7f6eb; color:#26352b; font:15px system-ui }
     #road-build a { margin-left:.7rem; color:inherit }
     #error { position: absolute; inset: auto 1rem 1rem; font: 16px system-ui; color: white; }
+    #loading { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:#8497a4; z-index:10; transition:opacity .6s; font:15px system-ui,sans-serif; color:#fff }
+    #loading.done { opacity:0; pointer-events:none }
+    #loading .box { width:min(360px,80vw); text-align:center }
+    #loading .title { font-size:18px; font-weight:600; margin-bottom:12px }
+    #loading .bar { height:6px; border-radius:3px; background:rgba(255,255,255,.25); overflow:hidden }
+    #loading .fill { height:100%; width:0; background:#fff; border-radius:3px; transition:width .3s }
+    #loading .fill.busy { width:35% !important; animation:slide 1.2s ease-in-out infinite }
+    @keyframes slide { from { transform:translateX(-100%) } to { transform:translateX(290%) } }
+    #loading .note { margin-top:10px; font-size:13px; opacity:.85 }
   </style>
 </head>
 <body>
@@ -32,6 +41,34 @@
   </details>
   <div id="road-build" hidden><span role="status">Rebuilding terrain and planting…</span><a>Return to previous scene</a></div>
   <div id="error" role="alert"></div>
+  <div id="loading" role="status" aria-live="polite"><div class="box">
+    <div class="title">Loading the forest…</div>
+    <div class="bar"><div class="fill"></div></div>
+    <div class="note">Downloading scanned textures and models · <span class="mb">0</span> of ~140 MB</div>
+  </div></div>
+  <script>
+  // Loading screen: progress from finished downloads (decoded sizes, ~140 MB per scene), then the scene build, then hide on the first ready frame.
+  (()=>{
+    const EXPECTED=140e6, el=document.getElementById('loading'), fill=el.querySelector('.fill'), note=el.querySelector('.note'), mb=el.querySelector('.mb'), title=el.querySelector('.title');
+    let bytes=0, last=performance.now(), building=false, finished=false;
+    const show=()=>{ if(building||finished) return; fill.style.width=Math.min(97,bytes/EXPECTED*100).toFixed(1)+'%'; mb.textContent=Math.round(bytes/1e6); };
+    try { new PerformanceObserver(list=>{ for(const e of list.getEntries()) bytes+=e.decodedBodySize||e.encodedBodySize||0; last=performance.now(); show(); }).observe({type:'resource',buffered:true}); } catch {}
+    const build=()=>{ building=true; fill.classList.add('busy'); title.textContent='Building the scene…'; note.textContent='Planting trees and baking the terrain · a few seconds'; };
+    const tick=setInterval(()=>{
+      if(finished) return clearInterval(tick);
+      const err=document.getElementById('error').textContent;
+      if(err){ finished=true; el.classList.add('done'); return; }
+      if(!building && bytes>EXPECTED*.85 && performance.now()-last>1500) build();
+    },300);
+    if(!navigator.gpu){ title.textContent='This page needs WebGPU'; note.textContent='Open it in a recent Chrome or Edge on a desktop.'; finished=true; fill.parentNode.hidden=true; return; }
+    (async()=>{
+      while(!window.__engine) await new Promise(r=>setTimeout(r,100));
+      try { await window.__engine.ready; } catch {}
+      finished=true; fill.classList.remove('busy'); fill.style.width='100%';
+      requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('done')));
+    })();
+  })();
+  </script>
   <script type="module" src="./src/main.js?v=fly4"></script>
 </body>
 </html>
