@@ -58,7 +58,7 @@ fn skinHeight(a:Skin)->f32{
  let lid=bell((x-38.)/13.)*(-.066*bell(under/.91)+.036*bell((under+1.8)/1.74));
  let returnLine=x-20.+.484*(y+43.)+.0047*(y+43.)*(y+43.)+.32*sin(.27*y);
  let fold=bell((y+53.)/13.1)*(-.079*bell(returnLine/.94)+.071*bell((returnLine-3.)/2.63));
- let detail=h+skin*(coarse*(.61+.62*cheek)+lines+lid+fold+(.164*skinMarks(rest.xy).y+holes.height*smoothstep(3.,11.,cam.region.w))*cam.finish.y);
+ let detail=h+expressionRelief(rest)+skin*(coarse*(.61+.62*cheek)+lines+lid+fold+(.164*skinMarks(rest.xy).y+holes.height*smoothstep(3.,11.,cam.region.w))*cam.finish.y);
  return exposure*mix(sideRelief,detail*(1.-smoothstep(.0,.043,-a.aux.x)),face);
 }
 @compute @workgroup_size(128)

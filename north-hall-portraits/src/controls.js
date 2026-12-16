@@ -1,9 +1,10 @@
 import {icon} from './icons.js'
+import {frames,finishes} from './eyewear.js'
 export const sections=[['looks','Looks'],['skin','Skin'],['light','Light'],['wind','Physics']]
 export const defaults=a=>({
  hair:a==='maeve'?'waves':'natural',hairLength:1,beardLength:1,
  beard:a==='maeve'?'clean':'natural',outfit:a==='maeve'?'biarritz':'petrol',
- earrings:a==='maeve'?1:0,glasses:0,amount:1,texture:1,oil:1,sweat:.31,
+ earrings:a==='maeve'?1:0,glasses:0,tint:0,filter:'smoke',lenses:{},amount:1,texture:1,oil:1,sweat:.31,
  light:-.91,key:.84,localYaw:-.78,power:.22,sky:.94,gi:1,blur:1.75,contact:1,
  wind:0,direction:'left',flip:0,mode:0,attention:.81,frame:0
 })
@@ -19,13 +20,29 @@ export function format(k,v){
  if(k==='flip')return v+'°'
  return Math.round(v*100)+'%'
 }
+// Match the icon contour and material to the selected pair.
+const stylesByName={
+ Round:['#c58960','M3 9Q3 4 13 4Q23 4 23 10C23 23 3 23 3 9Z',2.2],
+ 'Cat eye':['#b2b1c2','M2 4Q14 2 23 9C24 23 4 22 2 4Z',2.55],
+ Metal:['#ebc789','M3 11a10 8 0 1 1 20 0a10 8 0 1 1 -20 0',1.25],
+ Havana:['#d99560','M3 8Q3 4 10 4H17Q23 4 23 8L22 14Q21 19 14 19H11Q5 19 4 14Z',2.65],
+ Cherry:['#fa525d','M2 5Q15 1 23 8Q24 19 14 19Q4 19 2 5Z',2.8],
+ Cobalt:['#6488ff','M2 8Q2 4 9 4H17Q23 4 23 9L22 15Q22 19 16 19H11Q3 19 3 14Z',2.9],
+ Titanium:['#cbd6db','M3 11a10 8 0 1 1 20 0a10 8 0 1 1 -20 0',1.18]
+}
+function frameIcon(name){
+ const [ink,path,width]=stylesByName[name]
+ return `<svg width="48" height="21" viewBox="0 0 54 22" fill="none" stroke="${ink}" stroke-width="${width}" stroke-linejoin="round" aria-hidden="true">
+  <path d="M22 9Q27 5 32 9M1 7H3M51 7H53${name==='Titanium'?'M19 5Q27 3 35 5':''}"/>
+  <g fill="${ink}" fill-opacity=".12"><path d="${path}"/><path transform="translate(54 0) scale(-1 1)" d="${path}"/></g></svg>`
+}
 const row=(text,extra='')=>`<div class="row"><span>${text}</span>${extra}</div>`
 const box=(title,body,extra='')=>`<section>${row(title,extra)}${body}</section>`
 export function renderOptions(panel,a,state){
  const m=a==='maeve'
  const list=(k,options,cls='')=>`<div class="choices ${cls}">${options.map(([v,title,sample])=>{
   const swatch=cls==='fabrics'
-  const art=swatch?`<span class="swatch ${v}" style="--dye:${sample}"></span>`:sample?icon(sample):''
+  const art=cls==='frames'?frameIcon(title):swatch?`<span class="swatch ${v}" style="--dye:${sample}"></span>`:sample?icon(sample):''
   return `<button data-set="${k}" data-value="${v}" title="${title}" aria-label="${title}" aria-pressed="${v===state[k]}">${art}${swatch?'':title}</button>`
  }).join('')}</div>`
  const range=(k,title,min,max,step=.01)=>`<label class="parameter">
@@ -34,9 +51,11 @@ export function renderOptions(panel,a,state){
  </label>`
  if(panel==='looks'){
   const fabrics=m?maeve:leon
+  const remove=`<button class="remove" data-set="glasses" data-value="0" aria-label="No glasses" aria-pressed="${!state.glasses}">None</button>`
+  const lenses=state.glasses?range('tint','Lens tint',0,1)+list('filter',Object.keys(finishes).map(key=>[key,key[0].toUpperCase()+key.slice(1)]),'filters'):''
   return box('Hairstyle',list('hair',m?cuts:styles)+range('hairLength','Hair length',.72,1.22))+
     (m?'':box('Facial hair',list('beard',beards)+(state.beard==='clean'?'':range('beardLength','Beard length',.36,1.63))))+
-    box('Glasses',list('glasses',m?[[0,'None'],[1,'Round'],[2,'Cat eye'],[3,'Metal']]:[[0,'None'],[1,'Havana','glasses']]))+
+    box('Glasses',list('glasses',frames(a),'frames')+lenses,remove)+
     (m?box('Earrings',list('earrings',[[0,'None'],[1,'Hoops'],[2,'Pearls'],[3,'Drops']])):'')+
     box('Wardrobe',list('outfit',fabrics,'fabrics'),`<small>${fabrics.find(x=>x[0]===state.outfit)[1]}</small>`)
  }

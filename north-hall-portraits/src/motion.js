@@ -65,7 +65,7 @@ fn bend(k:u32,anchor:vec3f,lever:f32,stiffness:f32,mobility:f32,drag:f32,braid:b
  if(cfg.flags.x!=0u||mobility<.0001){r=vec3f(0.);omega=vec3f(0.);}
  let dt=cfg.lengthTime.y;
  let grav=cfg.gravity.xyz-vec3f(0.,9810.,0.);
- let neck=vec3f(0.,-48.,-9.);
+ let neck=vec3f(0.,-74.,-8.);
  let gust=1.+.037*sin(dot(anchor,vec3f(.024,.017,.007))+cfg.lengthTime.z*4.77);
  for(var s=0u;s<cfg.flags.z;s++){
   let radial=swing(vec3f(0.,-1.,0.),r);

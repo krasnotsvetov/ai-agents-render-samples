@@ -17,6 +17,24 @@ struct Point {
 @group(0) @binding(5) var<storage,read_write> fibres:array<f32>;
 @group(0) @binding(6) var<storage,read_write> anchors:array<vec4f>;
 fn axis(i:u32)->vec3f{return vec3f(frame[i],frame[i+1u],frame[i+2u]);}
+// The palate, tooth arches and tongue share the mandible transform.
+// Redistribute the tongue's closed grid along its long axis. The dense
+// end rings make a thin, rounded, mobile tip. The root stays low.
+fn dorsum(s:vec3f,lift:f32,cup:f32)->vec3f{
+ let t=s.y;
+ let h=s.z;
+ let front=smoothstep(-.19,.96,t);
+ let x=19.84*s.x*(.97-.16*t)*(1.-.33*max(h,0.)*max(h,0.));
+ let z=14.16*t+.81*h;
+ let dorsal=smoothstep(-.04,.46,h);
+ let centre=x+.37*sin(3.21*t);
+ let mid=centre/(1.36+.7*front);
+ let furrow=(.72+.35*cup)*exp(-mid*mid)*dorsal;
+ let edge=pow(min(abs(x)/15.9,1.),2.);
+ let y=h*(7.4-1.77*t)+(.62+.86*cup)*edge*dorsal-furrow
+      +front*(lift-.83+1.23*t*t)+.18*s.x;
+ return vec3f(x,y,z);
+}
 @compute @workgroup_size(128)
 fn perform(@builtin(global_invocation_id) id:vec3u){
  if(id.x>=arrayLength(&points)){return;}
@@ -39,6 +57,20 @@ fn perform(@builtin(global_invocation_id) id:vec3u){
  if(kind==12u){anchors[dst]=vec4f(rotation*p,0.);return;}
  p=rotation*(q.rest+p)+axis(k+12u);
  n=normalize(rotation*(q.normal+n/16383.));
+ if(kind==11u && frame[k+16u]>0.){
+  let s=normalize(q.rest/vec3f(20.3,8.1,13.5));
+  let a=normalize(cross(s,select(vec3f(0.,1.,0.),vec3f(1.,0.,0.),abs(s.y)>.9)));
+  let b=cross(s,a);
+  let lift=frame[k+17u];let cup=frame[k+18u];
+  let d=dorsum(s,lift,cup);
+  // Differentiate the deformed patch so moisture reacts to a curled tip.
+  let u=dorsum(normalize(s+.003*a),lift,cup)-d;
+  let v=dorsum(normalize(s+.003*b),lift,cup)-d;
+  n=rotation*normalize(cross(v,u));
+  p=rotation*d+axis(k+12u);
+  parts[12u*dst+6u]=d.x;
+  parts[12u*dst+7u]=d.z;
+ }
  if(kind==1u){
   let h=q.margins.x-q.margins.y;
   let hi=q.margins.x-h*frame[k+16u];
@@ -81,6 +113,8 @@ export async function makeRecording({device,module,group,load,surface,parts,fibr
   pass.setPipeline(pipe);pass.setBindGroup(0,bind)
   pass.dispatchWorkgroups(Math.ceil(vertices/128));pass.end()
  }
- return {apply,meta,aperture:i=>data.subarray(i*stride+4,i*stride+32),gaze:i=>data.subarray(i*stride,i*stride+4),
+ // Skin is the first transform after the 32-float eye and lip header.
+ const gesture=i=>data.subarray(i*stride+48,i*stride+77)
+ return {apply,meta,gesture,aperture:i=>data.subarray(i*stride+4,i*stride+32),gaze:i=>data.subarray(i*stride,i*stride+4),
    release(){records.destroy();deltas.destroy();weights.destroy()}}
 }

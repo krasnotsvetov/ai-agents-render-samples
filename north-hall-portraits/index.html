@@ -2,15 +2,51 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ouomH8BlCxtS1ln1Xp2TLp40x6EgpAHOxs7HqIKGrhs='; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#161819">
   <meta name="color-scheme" content="dark">
   <meta name="description" content="Explore two real-time WebGPU portraits. Zoom in on skin and hair, adjust the lighting and watch the portraits move.">
   <title>North Hall · Portraits</title>
   <link rel="icon" href="./logo.svg">
-  <link rel="stylesheet" href="./studio.css">
-  <script type="module" src="./src/studio.js?v=2"></script>
+  <link rel="stylesheet" href="./studio.css?v=0563e86745f7">
+  <script type="importmap">{
+  "imports": {
+    "./src/assets.js": "./src/assets.js?v=f2174235bb45",
+    "./src/building.js": "./src/building.js?v=1f9c9ad07e28",
+    "./src/camera.js": "./src/camera.js?v=1c2975257e64",
+    "./src/clay.js": "./src/clay.js?v=cb1764a91d47",
+    "./src/collars.js": "./src/collars.js?v=1b121ab03473",
+    "./src/common.js": "./src/common.js?v=085877574cfd",
+    "./src/complexion.js": "./src/complexion.js?v=6f624e9661d5",
+    "./src/controls.js": "./src/controls.js?v=40c54c370c62",
+    "./src/daylight.js": "./src/daylight.js?v=2545dd838406",
+    "./src/environment.js": "./src/environment.js?v=7206f55ec20c",
+    "./src/eyewear.js": "./src/eyewear.js?v=0570b3fdff9a",
+    "./src/fabric.js": "./src/fabric.js?v=2a2806fca1cc",
+    "./src/filter.js": "./src/filter.js?v=79c74db2478a",
+    "./src/hair.js": "./src/hair.js?v=96cf2b6036d2",
+    "./src/hall.js": "./src/hall.js?v=e9b4f5124fae",
+    "./src/icons.js": "./src/icons.js?v=4644a34fe99a",
+    "./src/laboratory.js": "./src/laboratory.js?v=282cc00a72ac",
+    "./src/lights.js": "./src/lights.js?v=8424141121e7",
+    "./src/motion.js": "./src/motion.js?v=e5bb942be6a6",
+    "./src/optics.js": "./src/optics.js?v=51858ec7813e",
+    "./src/pattern.js": "./src/pattern.js?v=1028a9d1f3e7",
+    "./src/pieces.js": "./src/pieces.js?v=5be8be185ba6",
+    "./src/post.js": "./src/post.js?v=ea8266f75395",
+    "./src/radiance.js": "./src/radiance.js?v=af97cde537c7",
+    "./src/recording.js": "./src/recording.js?v=392574c26c15",
+    "./src/relief.js": "./src/relief.js?v=7b8f621bdd17",
+    "./src/render.js": "./src/render.js?v=a573db2964c6",
+    "./src/room-model.js": "./src/room-model.js?v=4daf1651f9e6",
+    "./src/skin.js": "./src/skin.js?v=befc096c152a",
+    "./src/styling.js": "./src/styling.js?v=24e534a512d4",
+    "./src/topology.js": "./src/topology.js?v=1205ed112961",
+    "./src/wardrobe.js": "./src/wardrobe.js?v=869249e94b39"
+  }
+}</script>
+  <script type="module" src="./src/studio.js?v=436e0614e91d"></script>
 </head>
 <body>
   <header class="mast">

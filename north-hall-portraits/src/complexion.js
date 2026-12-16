@@ -3,6 +3,38 @@
 // The rest position persists through speech, blinks and subdivision.
 export const microgeometry=`
 fn dermis(a:Skin)->vec3f{return vec3f(a.chart.w,a.paint.zw);}
+// Local muscle shortening drives the same crease on the subdivided
+// surface and its sub-pixel derivative. Coordinates are in the rest chart.
+fn expressionRelief(p:vec3f)->f32{
+ if(p.z<25.||p.y< -77.||p.y>65.){return 0.;}
+ let x=abs(p.x);let y=p.y;
+ let side=smoothstep(-8.,8.,p.x);
+ let ease=smoothstep(25.,57.,p.z)*(1.-smoothstep(54.,68.,x));
+ let brow=smoothstep(.062,.812,mix(cam.expression.x,cam.expression.y,side));
+ let squint=smoothstep(.066,.686,mix(cam.expression.z,cam.expression.w,side));
+ let smile=smoothstep(.11,.87,mix(cam.cheeks.x,cam.cheeks.y,side));
+ let knit=smoothstep(.13,.5,cam.cheeks.z);
+ var relief=0.;
+ if(y>7.){
+  let span=bell((x-19.)/23.)*smoothstep(15.,26.,y);
+  let u=y+.0039*x*x+.71*sin(.215*p.x+.32*side)-.58*side;
+  let band=bell((u-34.6)/.613)+.72*bell((u-42.9-.81*cos(.16*p.x))/.73);
+  let ridge=bell((u-35.96)/1.07)+.65*bell((u-44.3-.81*cos(.16*p.x))/1.12);
+  let glabella=bell((x-5.8-.154*(y-17.))/.86)*bell((y-16.7)/7.);
+  relief+=brow*span*(.073*ridge-.143*band)-.156*glabella*knit;
+ }
+ if(y<8. && x>13.){
+  let j=x-47.;
+  let eye=y+4.9+.43*sign(p.x)+.31*sin(.47*j);
+  let fan=bell((eye+.29*j)/.47)+.68*bell((eye+.64*j+2.6)/.58);
+  let crease=y+11.64-.016*(x-34.)*(x-34.)+.37*sin(x*.34);
+  relief-=squint*(.112*fan*bell((j-7.7)/6.43)+.089*bell(crease/.77)*bell((x-36.)/12.));
+  let fold=x-20.8+.495*(y+43.)+.0047*(y+43.)*(y+43.)+.31*sin(.29*y);
+  relief+=smile*bell((y+54.)/16.)*smoothstep(13.,20.,x)*
+   (.19*bell((fold-3.1)/2.54)-.177*bell(fold/1.26));
+ }
+ return relief*ease;
+}
 fn region(s:vec3f)->f32{
  let x=abs(s.x);let y=s.y;
  let nose=bell(x/16.8)*bell((y+31.)/17.);

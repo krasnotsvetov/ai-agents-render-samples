@@ -112,7 +112,7 @@ fn skyline(@builtin(vertex_index) id:u32)->Full{
  let ndc=uv*vec2f(2.,-2.)+vec2f(-1.,1.);
  let d=(ndc-vec2f(cam.toward.w,cam.right.w))/cam.projection.xy;
  let ray=cam.right.xyz*d.x+cam.up.xyz*d.y-cam.toward.xyz;
- return Full(vec4f(ndc,.99999,1.),worldNormal(ray));
+ return Full(vec4f(ndc,.99999,1.),normalize(headAxes()*ray));
 }
 fn coast(d:vec3f)->vec3f{
  let lat=asin(clamp(d.y,-.999,.999));

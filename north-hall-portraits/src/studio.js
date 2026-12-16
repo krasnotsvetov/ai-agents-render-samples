@@ -1,3 +1,4 @@
+import {finishes,wearFrame} from './eyewear.js'
 import {makePortrait} from './render.js'
 import {loader} from './assets.js'
 import {physicsLab} from './laboratory.js'
@@ -15,27 +16,52 @@ let view=shots.find(([id])=>id===params.get('view'))?.[0]||'portrait'
 let tab=sections.find(([id])=>id===params.get('tab'))?.[0]||'looks'
 let state=actors[actor],cam=lens(actor,view),lab=physicsLab()
 let gpu,context,formatGPU,renderer,meta,abort,epoch=0,task=0,pending=0,playing=true,start=0
+wearFrame(actor,state,Number(params.get('glasses')))
+if(state.glasses){
+ const tint=Number(params.get('tint'))
+ if(params.has('tint')&&Number.isFinite(tint))state.tint=Math.max(0,Math.min(1,tint))
+ const filter=params.get('filter')
+ if(Object.hasOwn(finishes,filter))state.filter=filter
+ rememberLenses()
+}
+function rememberLenses(){
+ const {glasses,tint,filter}=state
+ if(glasses)state.lenses[glasses]={tint,filter}
+}
 const updates=new Map()
 let geometryDirty=true,loaded=false,submitting=false,queued=false,dirty=true
 const fill=e=>e.style.setProperty('--pos',100*(e.value-e.min)/(e.max-e.min)+'%')
 const pressed=(e,on)=>e.setAttribute('aria-pressed',String(on))
-const label=()=>(actor==='maeve'?'Maeve':'Leon')
 const buttons=(where,key,items)=>{
  $(where).innerHTML=items.map(([id,text],i)=>`<button data-${key}="${id}" aria-label="${text}" title="${text}${key==='view'?' ('+(i+1)+')':''}">${icon(id)}<span>${text}</span></button>`).join('')
 }
 for(const el of all('[data-icon]'))el.innerHTML=icon(el.dataset.icon)
 buttons('.cameras','view',shots)
 buttons('#sections','tab',sections)
-function updatePanel(reset=false){
+function updatePanel(reset=false,focusFrame=false){
  const scroll=reset?0:options.scrollTop
  options.innerHTML=renderOptions(tab,actor,state)
  all('[data-range]').forEach(fill)
  options.scrollTop=scroll
+ if((reset||focusFrame)&&state.glasses&&tab==='looks'){
+  const box=options.querySelector('.frames').closest('section')
+  if(box.offsetHeight<options.clientHeight)box.scrollIntoView({block:'nearest'})
+  else options.querySelector('.filters').scrollIntoView({block:'nearest'})
+ }
  for(const e of all('button[data-actor]'))pressed(e,e.dataset.actor===actor)
  for(const e of all('[data-tab]'))pressed(e,e.dataset.tab===tab)
  for(const e of all('button[data-view]'))pressed(e,e.dataset.view===view)
+ updateUrl()
+}
+function updateUrl(){
  const url=new URL(location.href)
  url.search=new URLSearchParams({actor,view,tab})
+ if(params.has('v'))url.searchParams.set('v',params.get('v'))
+ if(state.glasses){
+  url.searchParams.set('glasses',state.glasses)
+  url.searchParams.set('tint',state.tint)
+  url.searchParams.set('filter',state.filter)
+ }
  history.replaceState(null,'',url)
 }
 function updateTime(){
@@ -50,6 +76,7 @@ function updateTime(){
 }
 const cues=()=>({rest:0,smile:actor==='maeve'?51:54,phrase:actor==='maeve'?106:109})
 function animate(on){
+ if(!on)lab.wake()
  playing=on
  start=performance.now()-(meta?.timestamps[state.frame]??state.frame/30)*1000
  updateTime();request()
@@ -106,10 +133,10 @@ function draw(now,firstFrame=false){
   state.frame=frame;updateTime()
  }
  dirty=false
- const motion=lab.tick(now,{wind:state.wind,speed:0})
+ const motion=lab.tick(now,{wind:state.wind,speed:0,playing})
  const shot=camera(cam,view,canvas.width/canvas.height,motion)
  try{
-  renderer.draw(context.getCurrentTexture(),{...state,...shot,motion})
+  renderer.draw(context.getCurrentTexture(),{...state,...shot,motion,playing})
   canvas.dataset.actor=actor;canvas.dataset.view=view;canvas.dataset.frame=state.frame
  }catch(e){failed(e);return}
  // Keep only one frame in flight, even when the browser is running
@@ -172,7 +199,9 @@ let init
 async function select(k,v){
  const slot=k==='hair'||k==='beard'?'groom':k==='outfit'?'outfit':null
  const prior=state[k]
- state[k]=v
+ if(k==='glasses')wearFrame(actor,state,v)
+ else state[k]=v
+ if(k==='filter')rememberLenses()
  if(['wind','direction','flip'].includes(k))lab.change(k,v)
  if(slot){
   // Appearance requests for different slots can finish in either order.
@@ -195,7 +224,7 @@ async function select(k,v){
    console.error(e)
   }
  }
- updatePanel();request()
+ updatePanel(false,k==='glasses');request()
 }
 function home(){
  cam=lens(actor,view)
@@ -233,6 +262,7 @@ document.addEventListener('click',e=>{
   request()
  }
 })
+options.onchange=e=>{if(e.target.dataset.range==='tint')updateUrl()}
 options.oninput=e=>{
  const input=e.target,k=input.dataset.range
  if(!k)return
@@ -240,6 +270,7 @@ options.oninput=e=>{
  if(k==='wind'||k==='flip')lab.change(k,state[k])
  if(k==='flip')all('[data-set="flip"]').forEach(el=>pressed(el,Number(el.dataset.value)===state[k]))
  if(k==='hairLength')lab.wake()
+ if(k==='tint')rememberLenses()
  fill(input)
  $('#out-'+k).value=format(k,state[k])
  request()

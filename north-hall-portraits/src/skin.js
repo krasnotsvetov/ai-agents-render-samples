@@ -101,7 +101,8 @@ fn frag(f:Vary)->Layers{
  let dx=dpdx(p);let dy=dpdy(p);
  let pitch=clamp(.5*(length(dx)+length(dy)),.013,5.);
  let access=visible(p,b);
- let bulb=lampAt(p,b,false);
+ let bulb=filteredLamp(p,lampAt(p,b,false));
+ let filtered=throughLens(p,0);
  // Negative U in the unused ear chart records distance into each nasal
  // passage. Attenuate indirect illumination behind the rim as the visible
  // fraction of sky falls. The direct shadow still follows the actual mesh.
@@ -189,7 +190,8 @@ fn frag(f:Vary)->Layers{
  let poreSet=folliclesAt(s,b,zoneAt(s,pinna),pitch);
  let fineAmount=(1.-red)*cam.finish.y*wrinkle*(1.-mucosa);
  let cells=vec2f(poreSet.height,poreSet.absorption)*fineAmount;
- let localDetail=epidermis(s,nose,cheek,brow,lid,pitch)*mask*(1.-red)*cam.finish.y+vec4f(.724*bands.x*flankSkin*wrinkle,cells.y,0.,.628*cells.y);
+ let strain=expressionRelief(s)*wrinkle*cam.finish.y;
+ let localDetail=vec4f(.74*strain,.53*max(0.,-strain),0.,-.48*strain)+epidermis(s,nose,cheek,brow,lid,pitch)*mask*(1.-red)*cam.finish.y+vec4f(.724*bands.x*flankSkin*wrinkle,cells.y,0.,.628*cells.y);
  let tangentX=cross(dy,b);let tangentY=cross(b,dx);
  let determinant=dot(tangentX,dx);
  let localSlope=(dpdx(localDetail.x)*tangentX+dpdy(localDetail.x)*tangentY)*sign(determinant)/max(.000001,abs(determinant));
@@ -265,10 +267,19 @@ fn frag(f:Vary)->Layers{
  let damp=film*(1.-.85*lid)*(1.-mucosa)*(.997-.28*flankSkin);
  let oil=sat((.092+.825*tzone+.194*flankSkin+.026*pinna)*(.57+.71*pore.a)+damp*.65+.26*red+.36*inner);
  let oral=bell((f.chart.z-4.)/19.)*bell(x/36.)*mask;
- let width=clamp(.557+.064*oral-.116*oil-.042*red-.019*inner+.044*pores+.137*lipCavity-.138*(pore.a-.5)+localDetail.w,.321,.78);
+ // The lower eyelid screens the steep, upward-facing side of the
+ // infraorbital crease. Broaden sub-pixel highlights as the lid bunches.
+ let zone=smoothstep(13.,24.,x)*(1.-smoothstep(46.,58.,x))*
+  smoothstep(-21.,-12.,s.y)*(1.-smoothstep(-9.,-4.,s.y))*mask;
+ let compression=mix(cam.expression.z,cam.expression.w,smoothstep(-6.,6.,s.x));
+ let foldGloss=zone*(.37+.63*smoothstep(.04,.44,compression));
+ let steep=smoothstep(.08,.51,length(fwidth(b)));
+ let cavity=smoothstep(.003,.22,abs(b.y))*.81+.18*steep;
+ let screen=1.-.94*foldGloss*min(1.,.51+cavity);
+ let width=clamp(.557+.17*foldGloss+.064*oral-.116*oil-.042*red-.019*inner+.044*pores+.137*lipCavity-.138*(pore.a-.5)+localDetail.w,.321,.78);
  let incident=mix(access,1.,.117+.206*lid);
  let shadeN=normalize(mix(mix(b,n,.637),vec3f(0.,.04,1.),.272*lid));
- let skinLight=softLight(p,shadeN,L,incident,mix(ao,1.,.134*lid));
+ let skinLight=softLight(p,shadeN,L,incident,mix(ao,1.,.134*lid),filtered);
  let local=lampDiffuse(shadeN,bulb,true)*(.38+.62*ao);
  let depth=skinLight+local;
  let stock=cam.room.z;
@@ -278,7 +289,7 @@ fn frag(f:Vary)->Layers{
  let coat = gloss(wet,V,L,clamp(.409-.079*damp-.023*inner-.058*drops.z,.205,.48),.024);
  let glazing=.074+.337*oil+.317*red+.16*inner+.91*damp+.55*drops.z;
  let localSpec=lampGloss(n,V,bulb,width,.028)*.97+glazing*lampGloss(wet,V,bulb,.313,.024);
- let glint=(surface*.936+glazing*coat*1.06)*cam.room.y*access*(.229+.771*ao)*(1.-.76*hair);
+ let glint=filtered*(surface*.936+glazing*coat*1.06)*cam.room.y*access*(.229+.771*ao)*(1.-.76*hair);
  let scatter=stock*(warm+vec3f(.23,.038,.023)*f.aux.z*sat(dot(-b,L)));
  let diffuse=dye*vec3f(.99,.981,.957)*(depth+scatter+fill)*(1.-.079*film)*mix(vec3f(1.),vec3f(.792,.749,.711),red);
  let moisture=red*(.031+.069*inner)*max(0.,dot(wet,normalize(V+L)));
@@ -300,7 +311,7 @@ fn frag(f:Vary)->Layers{
  let softLip=mix(1.,.51,oral)*(1.-.27*red*corner)*(1.-.57*bell((y+45.)/6.)*bell(x/24.)*mask);
  let underJaw = bell((y+106.)/34.)*smoothstep(-.07,.72,-b.y);
  let flank=(1.-.651*bell((y+101.)/41.)*(1.-sat(dot(V,b))))*(1.-.528*underJaw);
- let above=flank*softLip*(glass*.97+clear*glazing+daylight+localSpec*ao+window*vec3f(.88,.943,1.)+reflection*stock+vec3f(1.27,1.24,1.21)*glint+sideLight*stock)*occlusion*ambient+moisture*.123*stock*ambient;
+ let above=screen*flank*softLip*(glass*.97+clear*glazing+daylight+localSpec*ao+window*vec3f(.88,.943,1.)+reflection*stock+vec3f(1.27,1.24,1.21)*glint+sideLight*stock)*occlusion*ambient+moisture*.123*stock*ambient;
  let fibreShade=1.-.171*follicles-.213*browBand;
  let attenuation=clamp(f.paint.y,.598,1.126)*(.984+.036*capillary);
  let blood=complexion*vec3f(.087,.032,.021)*smoothstep(.424,2.65,passage);

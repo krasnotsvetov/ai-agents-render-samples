@@ -58,6 +58,17 @@ aside{min-height:0;background:var(--bg);border-left:1px solid var(--edge);displa
 .choices{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .choices button,.cue button,.wide{font-size:12.5px;color:#dcdfdf;background:#282c2e;min-height:35px;border-radius:9px;box-shadow:inset 0 0 0 1px #ffffff09;flex:1 1 auto;padding:0 11px}
 .choices button[aria-pressed=true],.cue button[aria-pressed=true]{color:#ffcca7;background:#42332c;box-shadow:inset 0 0 0 1px #ffc29480}
+.frames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.frames:has(:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
+.frames button{padding:7px 0;flex-direction:column;gap:4px;font-size:12px}
+.remove{color:var(--dim);font-weight:450;font-size:12px;padding:4px 11px;background:#282c2e;border-radius:8px;min-height:28px}
+.remove[aria-pressed=true]{color:var(--accent);background:#42332c;box-shadow:inset 0 0 0 1px #ffc29480}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:5px}
+.filters button{padding:0 3px;gap:5px;font-size:11.5px}
+.filters button:before{content:'';flex:none;width:9px;height:9px;box-shadow:inset 0 0 0 1px #ffffff38;border-radius:50%;background:#7f8994}
+.filters [data-value=amber]:before{background:#c38040}
+.filters [data-value=pine]:before{background:#478570}
+.filters [data-value=rose]:before{background:#bd677e}
 .fabrics{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .fabrics:has(:nth-child(4):last-child){grid-template-columns:repeat(4,1fr)}
 .fabrics button{min-height:39px;padding:4px;background:none;border-radius:10px;box-shadow:none}
@@ -116,6 +127,10 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;background:var(--warm
  .cameras button{flex:1;flex-direction:column;gap:2px;font-size:10px;padding:4px 1px;min-width:0;min-height:39px}
  .cameras svg{width:17px;height:17px}.guide{display:none}
  #options{padding:0 16px}#options section{padding:13px 0}
+ .frames button{height:44px;gap:1px;font-size:11.5px}
+ .frames svg{height:17px}
+ .frames+.parameter{padding-top:10px}
+ .filters button{min-height:31px}
  .track{display:flex;gap:14px;align-items:center;padding:10px 16px max(11px,env(safe-area-inset-bottom))}
  .track .row{font-size:13px;gap:9px}.track label span,.cue{display:none}
  .scrub{margin:0;flex:1;min-width:0;font-size:11px}

@@ -8,7 +8,10 @@ export function locate(actor,file){
 export function loader(actor,signal){
  return async(file,type)=>{
   const {path,packed}=locate(actor,file)
-  const res=await fetch(new URL('../'+path,import.meta.url),{signal})
+  const url=new URL('../'+path,import.meta.url)
+  // The new recording has the same layout as the earlier take.
+  if(file==='take-frames.pack')url.searchParams.set('performance','2')
+  const res=await fetch(url,{signal})
   if(!res.ok)throw Error('Could not load '+file+' ('+res.status+')')
   if(type==='json')return res.json()
   if(type==='image')return createImageBitmap(await res.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'})

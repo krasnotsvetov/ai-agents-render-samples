@@ -18,6 +18,15 @@ fn solar(p:vec3f,n:vec3f)->f32{
  }
  return vis*cam.scene.z/6.;
 }
+// Density is optical depth at the centre of a 1.62 mm lens. The
+// lower part of a sun lens transmits a little more incident light.
+fn lensTransmittance(y:f32,path:f32)->vec3f{
+ let density=cam.lenses.w;
+ let strength=-log(max(.027,1.-.973*density));
+ let gradient=.73+.52*smoothstep(-20.,17.,y);
+ let absorption=vec3f(.016,.01,.015)+strength*gradient*cam.lenses.xyz;
+ return exp(-path*absorption);
+}
 fn sunSpace(p:vec3f)->vec4f{
  let light=cam.light.xyz;
  let x=normalize(cross(vec3f(0,1,0),light));
@@ -158,7 +167,37 @@ fn lampGloss(n:vec3f,V:vec3f,lamp:LampSample,r:f32,f0:f32)->vec3f{
  let norm=r*r/(r*r+lamp.ratio*.5);
  return lamp.power*(norm*norm*gloss(n,V,closest,r,f0));
 }
-fn softLight(p:vec3f,n:vec3f,l:vec3f,access:f32,ao:f32)->vec3f{
+// The glass is a transparent caster. Sample its own depths along the
+// key and point-light rays. The metal rim remains in the opaque maps.
+@group(0) @binding(25) var lensDepth:texture_depth_2d_array;
+fn throughLens(p:vec3f,light:i32)->vec3f{
+ if(cam.lenses.w<=.001||p.y>38.||p.y< -78.||p.z<4.){return vec3f(1.);}
+ let local=light==1;
+ let l=select(cam.light.xyz,nearLight(p),local);
+ if(l.z<.02){return vec3f(1.);}
+ let q=select(sunSpace(p),lampSpace(p),local);
+ let uv=q.xy/q.w*vec2f(.5,-.5)+.5;
+ if(any(uv<vec2f(.01))||any(uv>vec2f(.99))){return vec3f(1.);}
+ let center=select(108.,100.5,cam.finish.z>1.5);
+ let extent=max(0.,center-p.z)/max(.21,l.z);
+ let hit=p+l*extent;
+ let radius=select(cam.room.w,cam.lamp.w/max(q.w,100.),local);
+ let mapWidth=select(2.*cam.focus.w,2.*q.w*lampLens(),local);
+ let spread=clamp(extent*radius,.55,13.)/mapWidth;
+ var access=0.;
+ for(var i=0u;i<12u;i++){
+  let a=2.399963*f32(i);
+  let ofs=vec2f(cos(a),sin(a))*spread*sqrt((.32+f32(i))/12.);
+  access+=textureSampleCompareLevel(lensDepth,comparison,uv+ofs,light,q.z/q.w);
+ }
+ let path=1./max(.65,l.z+.005*hit.x*l.x);
+ return mix(lensTransmittance(hit.y,path),vec3f(1.),access/12.);
+}
+fn filteredLamp(p:vec3f,s:LampSample)->LampSample{
+ if(cam.lenses.w<=.001||cam.lampColor.w<=.0001){return s;}
+ return LampSample(s.l,s.power*throughLens(p,1),s.ratio);
+}
+fn softLight(p:vec3f,n:vec3f,l:vec3f,access:f32,ao:f32,filterRGB:vec3f)->vec3f{
  let warm=vec3f(1.019,1.004,1.059);
  let wrap=vec3f(.31,.185,.126);
  let x=dot(n,l);
@@ -166,7 +205,7 @@ fn softLight(p:vec3f,n:vec3f,l:vec3f,access:f32,ao:f32)->vec3f{
  let sky=vec3f(.076,.077,.082)*(.94+.47*n.y+.07*n.z)*cam.room.z;
  let bounce=indirect(p,n);
  let sunlight=solar(p,n)*max(0.,dot(n,hallRay(sunRay)));
- return (sky+bounce)*(.19+.81*ao)+warm*key*(.487*access+.017)*cam.room.y*(.61+.39*ao)
+ return (sky+bounce)*(.19+.81*ao)+filterRGB*warm*key*(.487*access+.017)*cam.room.y*(.61+.39*ao)
    +vec3f(1.511,1.203,.947)*sunlight;
 }
 `

@@ -6,7 +6,7 @@ Maeve and Leon are fictional characters created for North Hall. The character me
 
 ## Facial motion
 
-Each silent expression track is built from hand-keyed jaw, lip, eyelid and gaze curves sampled at 30 Hz. A [short conversation on YouTube](https://www.youtube.com/watch?v=2FElIqrgP_w&t=8s) informed the timing of the pause, soft laugh and return to speech. No audio, footage or motion capture from the video is included.
+The two silent performances use relative motion cues measured from four uninterrupted passages of [Celebrating Dissent – Interview Marathon part 4 – Inna Shevchenko](https://commons.wikimedia.org/wiki/File:Celebrating_Dissent_-_Interview_Marathon_part_4_-_Inna_Shevchenko.webm), recorded by [De Balie](https://debalie.nl/programma/interview-marathon-30-08-2019/) and licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The motion was edited, retimed, filtered and adapted separately to each fictional character. The shape of the mouth opening drives the jaw. Tongue movement is an estimate based on lip shape and timing. The sample includes numerical animation keys only. No interview frames, audio or facial geometry from the speaker are included.
 
 ## Implementation
 

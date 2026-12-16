@@ -26,9 +26,10 @@ export function physicsLab(){
   else if(name==='wind')p.wind=v
   wake()
  }
- function tick(now,{wind,speed}){
-  let dt=busy()&&p.last?min(.06,(now-p.last)*.001):0
-  p.last=busy()?now:0
+ function tick(now,{wind,speed,playing=false}){
+  const active=playing||busy()
+  let dt=active&&p.last?min(.06,(now-p.last)*.001):0
+  p.last=active?now:0
   if(p.paused)dt=0
   p.frac+=dt*120
   const steps=p.steps||Math.floor(p.frac)

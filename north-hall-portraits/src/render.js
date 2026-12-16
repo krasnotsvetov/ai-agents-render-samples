@@ -1,3 +1,4 @@
+import {makeFrame,finishes} from './eyewear.js'
 import {makeCollars} from './collars.js'
 import {makeStyling} from './styling.js'
 import {makeRecording} from './recording.js'
@@ -15,13 +16,64 @@ import {clay} from './clay.js'
 const {sin,cos,tan,PI}=Math
 const reserved=new Float32Array(16)
 function modeDefaultLight(mode){return mode===0?.85:-1}
-function camera(width,height,params,face,gaze){
+// Column-major neck rotation, padded for WGSL. The lab can still turn
+// or invert the actor independently of the recorded pose.
+function headPose(sample,motion){
+ const [pitch,yaw,roll]=sample
+ const x=cos(pitch),p=sin(pitch),y=cos(yaw),q=sin(yaw),z=cos(roll),r=sin(roll)
+ const rotation=[z*y,r*y,-q,0, z*q*p-r*x,r*q*p+z*x,y*p,0, z*q*x+r*p,r*q*x-z*p,y*x,0]
+ const rotate=([a,b,c])=>[0,1,2].map(i=>rotation[i]*a+rotation[i+4]*b+rotation[i+8]*c)
+ const inverse=([a,b,c])=>[0,4,8].map(i=>rotation[i]*a+rotation[i+1]*b+rotation[i+2]*c)
+ const u=motion?.yaw||0,v=motion?.roll||0
+ const lab=([a,b,c])=>{
+  const side=cos(u)*a+sin(u)*c
+  return [cos(v)*side-sin(v)*b,sin(v)*side+cos(v)*b,cos(u)*c-sin(u)*a]
+ }
+ const unlab=([a,b,c])=>{
+  const side=cos(v)*a+sin(v)*b
+  return [cos(u)*side-sin(u)*c,cos(v)*b-sin(v)*a,cos(u)*c+sin(u)*side]
+ }
+ const pivot=[0,-74,-8]
+ const offset=lab(rotate(pivot).map((a,i)=>pivot[i]-a))
+ const shift=offset.map((a,i)=>a+(motion?.shift?.[i]??0))
+ const follow=at=>lab(rotate(unlab(at))).map((a,i)=>a+offset[i])
+ return {rotation,pivot,shift,follow,inverse,inHead:v=>inverse(unlab(v))}
+}
+// Recover angular velocity in the skull frame from the time-coded
+// Euler curves. A seek never creates an impulse from the previous pose.
+function headMotion(index,recording,head,input,playing){
+ const {timestamps,count}=recording.meta
+ const h=timestamps[count-1]/(count-1)
+ const pose=i=>recording.gesture((i+count-1)%(count-1))
+ const velocity=i=>{
+  const [pitch,yaw]=pose(i)
+  const a=pose(i-1),b=pose(i+1)
+  const [p,q,r]=[0,1,2].map(j=>(b[j]-a[j])/(2*h))
+  return [p-r*sin(yaw),q*cos(pitch)+r*cos(yaw)*sin(pitch),-q*sin(pitch)+r*cos(yaw)*cos(pitch)]
+ }
+ const lab=head.inverse(input.omega)
+ const rate=playing?velocity(index):[0,0,0]
+ const before=playing?velocity(index-1):rate,after=playing?velocity(index+1):rate
+ const omega=lab.map((v,i)=>v+rate[i])
+ const alpha=head.inverse(input.alpha).map((v,i)=>{
+  const j=(i+1)%3,k=(i+2)%3
+  return v+(after[i]-before[i])/(2*h)+lab[j]*rate[k]-lab[k]*rate[j]
+ })
+ const [x,y,z]=input.gravity
+ const gravity=head.inverse([x,y-9810,z])
+ gravity[1]+=9810
+ return {...input,omega,alpha,gravity,wind:head.inverse(input.wind),linear:head.inverse(input.linear)}
+}
+function camera(width,height,params,face,gaze,head,gesture){
  const {at=[.7,-73,94],yaw=.38,tilt=-.039,distance=415,fov=9.34,light=modeDefaultLight(params.mode),
    amount=1,mode=1,lod=3,oil=1,sweat=.29}=params
  const toward=params.pose?.[3]??[sin(yaw)*cos(tilt),sin(tilt),cos(yaw)*cos(tilt)]
  const right=params.pose?.[1]??[cos(yaw),0,-sin(yaw)]
  const up=params.pose?.[2]??[-sin(yaw)*sin(tilt),cos(tilt),-cos(yaw)*sin(tilt)]
- const eye=params.pose?.[0]??at.map((a,i)=>a+toward[i]*distance)
+ // Hold a fixed portrait, but keep a moving landmark inside a macro view.
+ const lock=1-Math.max(0,Math.min(1,(fov-8)/9))
+ const target=lock?head.follow(at):at
+ const eye=params.pose?.[0]??at.map((a,i)=>a+(target[i]-a)*lock+toward[i]*distance)
  const direct=mode===0?[light,.39,.66]:right.map((r,i)=>light*r+(mode?.278:.857)*up[i]+(mode?.474:1.04)*toward[i])
  const size=Math.hypot(...direct),zoom=1/tan(PI*fov/360)
  const {localYaw=-.878,localHeight=174,localDistance=657,power=.085,radius=101,gi=1,key=1,sky=1,soft=.396}=params
@@ -34,20 +86,18 @@ function camera(width,height,params,face,gaze){
  const pos=[sin(angle)*localDistance+anchor.at[0],localHeight+anchor.at[1],cos(angle)*localDistance+54+anchor.at[2]]
  const color=params.lampColor??[1.144,.841,.647]
  // Keep both lights stationary while the model moves in the room.
- const yawHead=params.motion?.yaw||0,roll=params.motion?.roll||0
- const shift=params.motion?.shift||[0,0,0]
- const inHead=([x,y,z])=>{
-  const h=x*cos(roll)+y*sin(roll)
-  return [h*cos(yawHead)-z*sin(yawHead),y*cos(roll)-x*sin(roll),z*cos(yawHead)+h*sin(yawHead)]
- }
+ const {inHead,shift}=head
  const values=new Float32Array([...eye,1,...right,params.shiftY??0,...up,params.shaved?1:0,...toward,params.shiftX??0,
   zoom*height/width,zoom,3,65000/(65000-3),
   ...inHead(direct).map(x=>x/size),light,amount,mode,oil,sweat,
   face.span,face.lipHalf,lod,zoom*height/(2*distance),...inHead(pos.map((v,i)=>v-shift[i])),radius,...color,power,gi,key,sky,soft,...centre,220,
   distance,params.studio?0:1,params.sun??1,params.blur??1,params.contact??1,params.texture??1,face.id,params.debugSkin??0,...gaze,
   cos(params.motion?.yaw||0),sin(params.motion?.yaw||0),cos(params.motion?.roll||0),sin(params.motion?.roll||0),
-  ...(params.motion?.shift||[0,0,0]),params.guides?1:0,
-  ...mount,...reserved,params.fabricView??0,params.relief??1,0,0,...new Float32Array(28)])
+  ...shift,params.guides?1:0,
+  ...mount,...reserved,params.fabricView??0,params.relief??1,0,0,...new Float32Array(28),
+  ...head.rotation,...head.pivot,face.id===1?28:0,gesture[8],gesture[9],gesture[6],gesture[7],
+  gesture[11],gesture[12],gesture[28]??0,0,
+  ...finishes[params.filter??'smoke'],params.glasses&&!params.bare?params.tint??0:0])
  return values
 }
 
@@ -87,7 +137,7 @@ export async function makePortrait(device,load,format='rgba8unorm',initial={}){
  const source=buffer('Original surface',B.COPY_SRC,base.byteLength,base)
  const edge=buffer('Unique edges',B.STORAGE,edges.byteLength,edges)
  const tri=buffer('Directed adjacency',B.STORAGE,faces.byteLength,faces)
- const cam=buffer('Lens and light',B.UNIFORM,528)
+ const cam=buffer('Lens and light',B.UNIFORM,640)
  const capacity=680000
  const surface=buffer('GPU vertices',B.STORAGE|B.COPY_SRC,capacity*80)
  const spans=buffer('Shared samples',B.STORAGE|B.COPY_SRC,face.edges*8)
@@ -154,19 +204,24 @@ export async function makePortrait(device,load,format='rgba8unorm',initial={}){
  const room=await makeRoom({buffer,cam,compute,module,hall,linear})
  const localMap=texture('Local lamp shadow',1536,1536,'depth32float',U.RENDER_ATTACHMENT|U.TEXTURE_BINDING)
  const localView=localMap.createView()
+ // Lenses partially occlude each light. Keep their depths separate
+ // from solid frames so the lens dye can change without a redraw.
+ const lensDepth=texture('Tinted lens shadows',512,512,'depth32float',U.RENDER_ATTACHMENT|U.TEXTURE_BINDING,false,2)
+ const lensViews=[0,1].map(baseArrayLayer=>lensDepth.createView({dimension:'2d',baseArrayLayer,arrayLayerCount:1}))
+ const tintMap=[25,lensDepth.createView({dimension:'2d-array'})]
  const lighting=[[10,depthView],[11,comparison],[12,room.sh],[13,localView],[14,hall.lightView]]
  async function pipeline(shader,label,depth=false,buffers=[],options={}){
   return device.createRenderPipelineAsync({label,layout:'auto',
    vertex:{module:shader,entryPoint:depth===3?'sunCast':depth===2?'localCast':depth?'depth':'vert',buffers},
-   fragment:depth?undefined:{module:shader,entryPoint:'frag',targets:options.skin?[{format:'rgba16float'},{format:'rgba16float'}]:[{format:'rgba16float',blend:options.blend}]},
+   fragment:depth?undefined:{module:shader,entryPoint:options.lens?'transmit':'frag',targets:options.skin?[{format:'rgba16float'},{format:'rgba16float'}]:[{format:'rgba16float',blend:options.blend}]},
    multisample:{count:depth?1:samples,alphaToCoverageEnabled:!!options.coverage},
    primitive:{cullMode:options.twoSided?'none':'back'},
-   depthStencil:{format:depth?'depth32float':'depth24plus',depthWriteEnabled:!options.blend,depthCompare:'less'}})
+   depthStencil:{format:depth?'depth32float':'depth24plus',depthWriteEnabled:!options.lens,depthCompare:'less'}})
  }
  const [skinPipeline,shadowPipeline,localPipeline,solarPipeline]=await Promise.all([pipeline(skinModule,'Facial BRDF',false,[],{skin:true}),
    pipeline(skinModule,'Displaced skin shadow',true),pipeline(skinModule,'Local facial shadows',2),pipeline(skinModule,'Solar facial shadows',3)])
  const skinBase=[[0,cam],[1,surface]]
- const tone=group(skinPipeline,[...skinBase,[2,pigment],[3,cutis],[4,lip.createView()],[5,linear],[6,tiled],[7,ear],...lighting,...hall.reflection])
+ const tone=group(skinPipeline,[...skinBase,[2,pigment],[3,cutis],[4,lip.createView()],[5,linear],[6,tiled],[7,ear],...lighting,...hall.reflection,tintMap])
  const shadeGroup=group(shadowPipeline,skinBase),lampGroup=group(localPipeline,skinBase)
  const solarGroup=group(solarPipeline,skinBase)
  const faceDraw=(pass,pipe,group)=>{
@@ -181,21 +236,36 @@ export async function makePortrait(device,load,format='rgba8unorm',initial={}){
  const people=await makeCollars({device,module,mips,field,load,cam,group,tiled,hall,comparison,localView,samples,actor:face.id,initial})
  const packed=(name,usage,data)=>buffer(name,usage,data.byteLength,data)
  const parts=packed('Costume and face details',B.VERTEX|B.STORAGE,partBytes),partIndex=packed('Detail triangles',B.INDEX,partIndices)
+ const collection=new Map()
+ function getFrame(variant){
+  if(!variant)return null
+  if(collection.has(variant))return collection.get(variant)
+  if(variant<4){
+   const item=info.parts.find(a=>a.kind===7&&a.variant===variant)
+   if(!item)return null
+   collection.set(variant,{vertices:parts,indices:partIndex,first:item.first,count:item.count})
+  }else{
+   const {vertices,triangles,first,count}=makeFrame(face.id===1?'maeve':'leon',variant)
+   collection.set(variant,{vertices:packed('Frames',B.VERTEX,vertices),indices:packed('Rims and lenses',B.INDEX,triangles),
+     first,count,custom:true})
+  }
+  return collection.get(variant)
+ }
  const fibres=packed('Hair centrelines',B.STORAGE,fibreBytes),links=packed('Fibre adjacency',B.STORAGE,linkBytes)
  const layout=[{arrayStride:48,attributes:[{shaderLocation:0,offset:0,format:'float32x3'},
   {shaderLocation:1,offset:12,format:'float32x3'},{shaderLocation:2,offset:24,format:'float32x2'},
   {shaderLocation:3,offset:32,format:'float32x4'}]}]
- const alpha={color:{srcFactor:'src-alpha',dstFactor:'one-minus-src-alpha'},alpha:{srcFactor:'one',dstFactor:'one-minus-src-alpha'}}
  const [opaque,solidShade,glass,locks,lockShade,solidBulb,lockBulb,solidSolar,lockSolar]=await Promise.all([
-   pipeline(objects,'Accessories',false,layout,{twoSided:true}),pipeline(objects,'Accessory depth',true,layout,{twoSided:true}),
-   pipeline(objects,'Glasses',false,layout,{blend:alpha}),pipeline(filaments,'Hair',false,[],{twoSided:true,coverage:true}),
+   pipeline(objects,'Accessories',false,layout,{twoSided:true,blend:{
+    color:{srcFactor:'one',dstFactor:'one-minus-src-alpha'},alpha:{srcFactor:'one',dstFactor:'one-minus-src-alpha'}}}),pipeline(objects,'Accessory depth',true,layout,{twoSided:true}),
+   pipeline(objects,'Glasses',false,layout,{lens:true}),pipeline(filaments,'Hair',false,[],{twoSided:true,coverage:true}),
    pipeline(filaments,'Hair depth',true,[],{twoSided:true}),
    pipeline(objects,'Local solid shadow',2,layout,{twoSided:true}),pipeline(filaments,'Local fibre shadows',2,[],{twoSided:true}),
    pipeline(objects,'Room accessory shadows',3,layout,{twoSided:true}),pipeline(filaments,'Room fibre shadows',3,[],{twoSided:true})])
  const linkage=buffer('Hair tie',B.STORAGE,16)
- const objInputs=[[0,cam],[1,iris],[2,linear],[3,linkage],...lighting,...hall.reflection]
+ const objInputs=[[0,cam],[1,iris],[2,linear],[3,linkage],...lighting,...hall.reflection,tintMap]
  const strandInputs=[[0,cam],[1,fibres],[2,links]]
- const opaqueGroup=group(opaque,objInputs),lensGroup=group(glass,objInputs),partShade=group(solidShade,[[0,cam],[3,linkage]])
+ const opaqueGroup=group(opaque,objInputs),partShade=group(solidShade,[[0,cam],[3,linkage]])
  const hairGroup=group(locks,[...strandInputs,...lighting]),hairDepthGroup=group(lockShade,strandInputs)
  const solidBulbGroup=group(solidBulb,[[0,cam],[3,linkage]]),lockBulbGroup=group(lockBulb,strandInputs)
  const solidSun=group(solidSolar,[[0,cam],[3,linkage]])
@@ -231,17 +301,29 @@ export async function makePortrait(device,load,format='rgba8unorm',initial={}){
    if(!visible(a)||a.kind===7||shadow&&a.kind===1)continue
    pass.drawIndexed(a.count,1,a.first)
   }
+  const frame=getFrame(params.glasses)
+  if(frame?.custom){
+   pass.setVertexBuffer(0,frame.vertices)
+   pass.setIndexBuffer(frame.indices,'uint32')
+   pass.drawIndexed(frame.first)
+  }
   pass.setPipeline([locks,lockShade,lockBulb,lockSolar][shadow]);pass.setBindGroup(0,[hairGroup,hairDepthGroup,lockBulbGroup,solarLocks][shadow])
   for(const a of info.hair){
    if((a.kind!==3&&a.kind!==4)||shadow)continue
    pass.draw(6,a.count,0,a.first)
   }
   style.render(pass,params,shadow)
-  if(!shadow&&params.glasses){
-   const a=info.parts.find(x=>x.kind===7&&visible(x))
-   if(!a)return
-   pass.setPipeline(glass);pass.setBindGroup(0,lensGroup);pass.drawIndexed(a.count,1,a.first)
-  }
+ }
+ function castLens(encoder,lenses,light){
+  if(!lenses)return
+  const pass=encoder.beginRenderPass({label:'Lens occlusion',colorAttachments:[],
+   depthStencilAttachment:{view:lensViews[light],depthLoadOp:'clear',depthClearValue:1,depthStoreOp:'store'}})
+  pass.setPipeline(light?solidBulb:solidShade)
+  pass.setBindGroup(0,light?solidBulbGroup:partShade)
+  pass.setVertexBuffer(0,lenses.vertices)
+  pass.setIndexBuffer(lenses.indices,'uint32')
+  pass.drawIndexed(lenses.count,1,lenses.first)
+  pass.end()
  }
  const exposure=buffer('Lens exposure',B.STORAGE,16)
  const meterModule=await module('North Hall exposure meter',meter)
@@ -259,7 +341,7 @@ export async function makePortrait(device,load,format='rgba8unorm',initial={}){
   label:entryPoint,layout:'auto',vertex:{module:lensModule,entryPoint:'quad'},
   fragment:{module:lensModule,entryPoint,targets:[{format:dst}]}})
  const [gather,print]=await Promise.all([shot('contact','rgba16float'),shot('printFrame',format)])
- let hdr,fieldImage,gatherGroup,printGroup
+ let hdr,fieldImage,gatherGroup,printGroup,lensGroup
  const targets=[]
  function resize(w,h){
   for(const image of targets)image.destroy()
@@ -273,6 +355,7 @@ export async function makePortrait(device,load,format='rgba8unorm',initial={}){
   diffuse=screen('Tissue irradiance','rgba16float')
   specular=screen('Surface reflections','rgba16float',samples)
   const temp=screen('Horizontal tissue diffusion','rgba16float')
+  lensGroup=group(glass,[[0,cam],[2,linear],[3,linkage],[10,depthView],[11,comparison],[13,localView],...hall.reflection,[24,diffuse]])
   const base=[[0,cam],[3,linear]]
   xGroup=group(xBlur,[...base,[1,diffuse]])
   hdr=hall.resize(w,h,targets)
@@ -298,7 +381,9 @@ export async function makePortrait(device,load,format='rgba8unorm',initial={}){
   if(style.clean||params.beardLength===0)params={...params,shaved:true}
   const live=Number.isInteger(params.frame)&&params.frame>=0
   if(live&&!recording)throw Error('The expression track is still loading')
-  const lens=camera(w,h,params,face,live?recording.gaze(params.frame):face.id===1?[.19,-.756,-.19,-.564]:[.19,.122,-.19,.456])
+  const gesture=live?recording.gesture(params.frame):reserved
+  const head=headPose(gesture,params.motion)
+  const lens=camera(w,h,params,face,live?recording.gaze(params.frame):face.id===1?[.19,-.756,-.19,-.564]:[.19,.122,-.19,.456],head,gesture)
   const attention=params.attention??.81
   const turn=Math.min(.59,Math.max(-.59,params.yaw??0))
   const tilt=Math.min(.37,Math.max(-.37,params.tilt??0))
@@ -323,6 +408,9 @@ export async function makePortrait(device,load,format='rgba8unorm',initial={}){
    else if(recording)recording.apply(encoder,0)
   }
   people.select(encoder,lens,params)
+  if(live&&params.motion?.steps){
+   params={...params,motion:headMotion(params.frame,recording,head,params.motion,params.playing)}
+  }
   style.prepare(encoder,params,rebuild)
   if(rebuild){
    const top=encoder.beginComputePass({label:'Local subdivision'})
@@ -336,6 +424,7 @@ export async function makePortrait(device,load,format='rgba8unorm',initial={}){
    geo.end()
   }
   const colored=params.mode===0
+  const lenses=colored&&!params.bare&&getFrame(params.glasses)
   if(colored){
    // Only the light or a caster can invalidate a shadow. Turning the
    // inspection camera leaves every static light map in place.
@@ -352,6 +441,7 @@ export async function makePortrait(device,load,format='rgba8unorm',initial={}){
     faceDraw(shadow,shadowPipeline,shadeGroup)
     detail(shadow,params,1)
     shadow.end()
+    castLens(encoder,lenses,0)
    }
    if(lens[39]>.0001&&lamp!==lampKey){
     lampKey=lamp
@@ -361,6 +451,7 @@ export async function makePortrait(device,load,format='rgba8unorm',initial={}){
     detail(local,params,2)
     if(lens[47]>500||lens[54])people.draw(local,lens,2)
     local.end()
+    castLens(encoder,lenses,1)
    }
    hall.paint(encoder,pass=>{
     faceDraw(pass,solarPipeline,solarGroup)
@@ -380,7 +471,7 @@ export async function makePortrait(device,load,format='rgba8unorm',initial={}){
   }
   const screen=out.createView()
   const pass=encoder.beginRenderPass({label:'Portrait',
-   colorAttachments:[colored?{view:hall.color,resolveTarget:hdr,loadOp:'load',storeOp:'discard'}:
+   colorAttachments:[colored?{view:hall.color,resolveTarget:lenses?diffuse:hdr,loadOp:'load',storeOp:lenses?'store':'discard'}:
     {view:color,resolveTarget:screen,clearValue:[.125,.148,.176,1],loadOp:'clear',storeOp:'discard'}],
    depthStencilAttachment:colored?{view:z,depthLoadOp:'load',depthStoreOp:'store'}:depthPass})
   if(colored){
@@ -392,6 +483,17 @@ export async function makePortrait(device,load,format='rgba8unorm',initial={}){
    pass.setPipeline(lines);pass.setBindGroup(0,wire);pass.drawIndirect(indirect,0)
   }else faceDraw(pass,clayPipeline,gray)
   pass.end()
+  if(lenses){
+   // Diffusion is finished. Reuse its resolved buffer for the view
+   // through the lenses without retaining another full-frame texture.
+   const layer=encoder.beginRenderPass({label:'Lens transmission',
+    colorAttachments:[{view:hall.color,resolveTarget:hdr,loadOp:'load',storeOp:'discard'}],
+    depthStencilAttachment:{view:z,depthLoadOp:'load',depthStoreOp:'store'}})
+   layer.setPipeline(glass);layer.setBindGroup(0,lensGroup)
+   layer.setVertexBuffer(0,lenses.vertices);layer.setIndexBuffer(lenses.indices,'uint32')
+   layer.drawIndexed(lenses.count,1,lenses.first)
+   layer.end()
+  }
   if(colored){
    const adapt=encoder.beginComputePass({label:'Exposure at focal distance'})
    adapt.setPipeline(reading);adapt.setBindGroup(0,meterInput);adapt.dispatchWorkgroups(1);adapt.end()
