@@ -5,7 +5,7 @@ export const defaults=a=>({
  beard:a==='maeve'?'clean':'natural',outfit:a==='maeve'?'biarritz':'petrol',
  earrings:a==='maeve'?1:0,glasses:0,amount:1,texture:1,oil:1,sweat:.31,
  light:-.91,key:.84,localYaw:-.78,power:.22,sky:.94,gi:1,blur:1.75,contact:1,
- wind:0,direction:'left',flip:0,mode:0,attention:.81,frame:a==='maeve'?43:44
+ wind:0,direction:'left',flip:0,mode:0,attention:.81,frame:0
 })
 const cuts=[['bob','Bob'],['waves','Waves'],['knot','Bun'],['pony','Ponytail'],['braid','Braid']]
 const styles=[['natural','Curls'],['coils','Coils'],['fade','Fade'],['high','High top'],['ridge','Ridge']]

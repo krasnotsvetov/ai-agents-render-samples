@@ -23,7 +23,7 @@ To serve a collection of samples, run the same command one level higher and open
 - In **Looks**, change the hair, accessories and clothing. Try Maeve’s bun in the Ear view or compare Leon’s stubble and clean shave from the Cheek view.
 - In **Skin**, try Clay and Mesh, then compare displacement, pores, sheen and sweat under a moving point light in **Light**.
 - In **Physics**, try a wind gust or quick head turn. Compare the settling time of a braid and a short haircut.
-- Turn on **Conversation** for a silent 12-second expression loop. Scrub or choose Neutral, Smile or Speech to hold a pose.
+- **Conversation** starts automatically when the portrait is ready. Use the switch to pause or resume the silent 12-second loop. Scrub or choose Neutral, Smile or Speech to hold a pose.
 
 ## Files and hosting
 

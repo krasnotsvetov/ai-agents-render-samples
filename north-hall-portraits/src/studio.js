@@ -14,7 +14,7 @@ let actor=params.get('actor')==='leon'?'leon':'maeve'
 let view=shots.find(([id])=>id===params.get('view'))?.[0]||'portrait'
 let tab=sections.find(([id])=>id===params.get('tab'))?.[0]||'looks'
 let state=actors[actor],cam=lens(actor,view),lab=physicsLab()
-let gpu,context,formatGPU,renderer,meta,abort,epoch=0,task=0,pending=0,playing=false,start=0
+let gpu,context,formatGPU,renderer,meta,abort,epoch=0,task=0,pending=0,playing=true,start=0
 const updates=new Map()
 let geometryDirty=true,loaded=false,submitting=false,queued=false,dirty=true
 const fill=e=>e.style.setProperty('--pos',100*(e.value-e.min)/(e.max-e.min)+'%')
@@ -88,7 +88,7 @@ function request(force=true){
 }
 const resize=new ResizeObserver(()=>{geometryDirty=true;request()})
 resize.observe(canvas)
-function draw(now){
+function draw(now,firstFrame=false){
  pending=0
  if(!loaded)return
  if(geometryDirty){
@@ -99,7 +99,7 @@ function draw(now){
   canvas.height=Math.round(height*factor)
   geometryDirty=false
  }
- if(playing){
+ if(playing&&!firstFrame){
   const fps=(meta.count-1)/meta.timestamps.at(-1)
   const frame=Math.floor((now-start)*fps/1000+meta.count-1)%(meta.count-1)
   if(!dirty&&frame===state.frame&&!lab.busy()){request(false);return}
@@ -126,7 +126,7 @@ function draw(now){
 }
 async function load(id){
  const token=++epoch
- loaded=false;submitting=queued=false;dirty=true;updates.clear();playing=false;message('')
+ loaded=false;submitting=queued=false;dirty=true;updates.clear();message('')
  abort?.abort();abort=new AbortController()
  if(pending)cancelAnimationFrame(pending)
  pending=0
@@ -157,12 +157,15 @@ async function load(id){
   if(token!==epoch)return
   meta=track;scrub.max=track.count-1
   loaded=true;geometryDirty=true;updateTime()
-  draw(performance.now())
+  // Display the selected pose before advancing the clock. Loading an
+  // actor must not consume the opening beats or undo a manual pause.
+  draw(performance.now(),true)
   await gpu.queue.onSubmittedWorkDone()
   if(token!==epoch||!loaded)return
   $('aside').inert=false
   cover.classList.add('gone')
   document.body.classList.add('ready')
+  if(playing)animate(true)
  }catch(e){if(token===epoch)failed(e)}
 }
 let init
